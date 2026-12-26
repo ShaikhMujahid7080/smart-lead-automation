@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "site": {
+    "name": "example"
+  },
+  "fields": {
+    "name": {
+      "source": "full_name",
+      "type": "string",
+      "required": true
+    },
+    "email": {
+      "source": "email",
+      "type": "email",
+      "required": true
+    },
+    "message": {
+      "source": "message",
+      "type": "string",
+      "required": true
+    },
+    "source": {
+      "source": "page",
+      "type": "string",
+      "required": false
+    }
+  },
+  "storage": {
+    "sheets": {
+      "spreadsheet_id": "${GOOGLE_SHEET_ID}",
+      "tab": "Leads"
+    },
+    "database": {
+      "provider": "firebase",
+      "project_id": "${FIREBASE_PROJECT_ID}",
+      "credentials_path": "${FIREBASE_CREDENTIALS_PATH}"
+    }
+  },
+  "notifications": {
+    "enabled": false,
+    "routes": {
+      "default": "${NOTIFICATION_WEBHOOK_URL}"
+    }
+  },
+  "classification": {
+    "provider": "llm",
+    "api_key": "${LLM_API_KEY}",
+    "types": [
+      "sales",
+      "support",
+      "other"
+    ],
+    "priorities": [
+      "low",
+      "medium",
+      "high"
+    ]
+  }
+}

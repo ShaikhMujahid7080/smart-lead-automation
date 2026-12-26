@@ -1,0 +1,10 @@
+[
+  {
+    "trainer-name": "Sample Trainer",
+    "trainer-email": "trainer@example.com",
+    "trainer-phone": "0000000000",
+    "trainer-expertise": "Python",
+    "trainer-experience": "03",
+    "trainer-introcution": "I teach programming."
+  }
+]

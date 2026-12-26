@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "site": {
+    "name": "teztecchutkarsh",
+    "form": "trainer",
+    "contact_form_7_id": "771"
+  },
+  "fields": {
+    "name": {
+      "source": "trainer-name",
+      "label": "Enter Full Name",
+      "type": "string",
+      "required": true
+    },
+    "email": {
+      "source": "trainer-email",
+      "label": "Enter Email Address",
+      "type": "email",
+      "required": true
+    },
+    "mobile": {
+      "source": "trainer-phone",
+      "label": "Enter Mobile Number",
+      "type": "string",
+      "required": true
+    },
+    "expertise": {
+      "source": "trainer-expertise",
+      "label": "Area of Expertise",
+      "type": "string",
+      "required": false
+    },
+    "experience": {
+      "source": "trainer-experience",
+      "label": "Years of Experience",
+      "type": "string",
+      "required": true,
+      "choices": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "05",
+        "06",
+        "07",
+        "08",
+        "09",
+        "10",
+        "10+"
+      ]
+    },
+    "brief_intro": {
+      "source": "trainer-introcution",
+      "label": "Brief Introduction",
+      "type": "string",
+      "required": false
+    }
+  },
+  "storage": {
+    "sheets": {
+      "spreadsheet_id": "${GOOGLE_SHEET_ID}",
+      "tab": "Leads"
+    },
+    "database": {
+      "provider": "firebase",
+      "project_id": "${FIREBASE_PROJECT_ID}",
+      "credentials_path": "${FIREBASE_CREDENTIALS_PATH}"
+    }
+  },
+  "notifications": {
+    "enabled": false,
+    "routes": {
+      "default": "${NOTIFICATION_WEBHOOK_URL}"
+    }
+  },
+  "classification": {
+    "provider": "llm",
+    "api_key": "${LLM_API_KEY}",
+    "types": [
+      "sales",
+      "support",
+      "other"
+    ],
+    "priorities": [
+      "low",
+      "medium",
+      "high"
+    ]
+  }
+}

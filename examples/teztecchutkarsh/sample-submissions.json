@@ -1,0 +1,10 @@
+[
+  {
+    "student-name": "Sample Student",
+    "student-email": "student@example.com",
+    "student-phone": "0000000000",
+    "student-qualification": "Graduate",
+    "student-course": "Python Programming",
+    "student-message": "I want to learn programming."
+  }
+]

@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "site": {
+    "name": "teztecchutkarsh",
+    "form": "admissions",
+    "contact_form_7_id": "772"
+  },
+  "fields": {
+    "name": {
+      "source": "text-534",
+      "label": "Enter Name",
+      "type": "string",
+      "required": false
+    },
+    "email": {
+      "source": "email-135",
+      "label": "Enter Email",
+      "type": "email",
+      "required": true
+    },
+    "mobile": {
+      "source": "tel-344",
+      "label": "Enter Mobile No.",
+      "type": "string",
+      "required": false
+    },
+    "subject": {
+      "source": "text-709",
+      "label": "Enter Subject",
+      "type": "string",
+      "required": false
+    },
+    "message": {
+      "source": "textarea-868",
+      "label": "Enter Message",
+      "type": "string",
+      "required": false
+    }
+  },
+  "storage": {
+    "sheets": {
+      "spreadsheet_id": "${GOOGLE_SHEET_ID}",
+      "tab": "Leads"
+    },
+    "database": {
+      "provider": "firebase",
+      "project_id": "${FIREBASE_PROJECT_ID}",
+      "credentials_path": "${FIREBASE_CREDENTIALS_PATH}"
+    }
+  },
+  "notifications": {
+    "enabled": false,
+    "routes": {
+      "default": "${NOTIFICATION_WEBHOOK_URL}"
+    }
+  },
+  "classification": {
+    "provider": "llm",
+    "api_key": "${LLM_API_KEY}",
+    "types": [
+      "sales",
+      "support",
+      "other"
+    ],
+    "priorities": [
+      "low",
+      "medium",
+      "high"
+    ]
+  }
+}
