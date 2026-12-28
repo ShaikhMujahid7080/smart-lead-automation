@@ -6,8 +6,8 @@ them, storing them in Google Sheets and Firebase, and notifying the right team.
 ## Current status
 
 Step 1 provides the project structure, requirements and configuration loader.
-The webhook, integrations, classifier, notifications and scheduled jobs are
-planned. No external services are connected yet. Teztecchutkarsh field names,
+Step 2 provides importable n8n webhooks and configurable validation. Storage,
+classification, notifications and scheduled jobs are planned. Teztecchutkarsh field names,
 required markers and dropdown values were checked against public form markup.
 The included samples are synthetic. Actual submission payloads and server-side
 validation still need verification.
@@ -26,6 +26,14 @@ Daily schedule → volume analysis → anomaly flags → summary
 ```
 
 The diagram describes the planned pipeline.
+
+## Webhook intake
+
+Import a workflow from `n8n/`, select a Header Auth credential on its Webhook
+node, and test or publish it in n8n. See [webhook setup](docs/webhook-intake.md)
+for request examples, workflow generation and verification.
+The intake currently validates submissions only. Durable storage is planned
+for Step 3.
 
 ## Setup
 

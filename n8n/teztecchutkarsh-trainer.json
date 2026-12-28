@@ -1,0 +1,83 @@
+{
+  "name": "Lead intake - teztecchutkarsh-trainer",
+  "nodes": [
+    {
+      "id": "9bc739ab-458d-539e-85d9-7c5405b0bafc",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "teztecchutkarsh-trainer",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "c78836b6-ea93-5972-9552-d3464c1be410"
+    },
+    {
+      "id": "14fd6a8d-bb56-5921-a511-26035c62ccf0",
+      "name": "Normalize and validate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Shared by generated n8n workflows. No external modules are required.\nfunction normalizeSubmission(envelope, schema, executionId) {\n  const fail = (statusCode, code, details = []) => ({\n    statusCode,\n    response: { status: 'error', code, ...(details.length ? { details } : {}) },\n  });\n  const body = envelope.body;\n  if (!body || typeof body !== 'object' || Array.isArray(body)) {\n    return fail(400, 'invalid_body');\n  }\n  if (envelope.hasBinary) return fail(400, 'files_not_supported');\n  const headers = envelope.headers || {};\n  const suppliedId = headers['x-submission-id'];\n  if (suppliedId !== undefined &&\n      (typeof suppliedId !== 'string' || !/^[A-Za-z0-9._:-]{1,128}$/.test(suppliedId))) {\n    return fail(400, 'invalid_submission_id');\n  }\n  if (schema.formId && body._wpcf7 !== undefined &&\n      !((typeof body._wpcf7 === 'string' || typeof body._wpcf7 === 'number') &&\n        String(body._wpcf7) === schema.formId)) {\n    return fail(400, 'form_id_mismatch');\n  }\n  const fields = Object.create(null);\n  const errors = [];\n  for (const [name, field] of Object.entries(schema.fields)) {\n    let value = Object.prototype.hasOwnProperty.call(body, field.source) ? body[field.source] : undefined;\n    if (typeof value === 'string') value = value.trim();\n    if (value === undefined || value === null || value === '') {\n      if (field.required) errors.push({ field: name, code: 'required' });\n      continue;\n    }\n    let valid = true;\n    switch (field.type) {\n      case 'string':\n        valid = typeof value === 'string' && value.length <= 10000;\n        break;\n      case 'email':\n        valid = typeof value === 'string' && value.length <= 254 &&\n          /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(value);\n        if (valid) value = value.toLowerCase();\n        break;\n      case 'number':\n        valid = typeof value === 'number' ||\n          (typeof value === 'string' && /^[-+]?(?:\\d+\\.?\\d*|\\.\\d+)(?:[eE][-+]?\\d+)?$/.test(value));\n        if (valid) { value = Number(value); valid = Number.isFinite(value); }\n        break;\n      case 'boolean':\n        valid = typeof value === 'boolean' || value === 'true' || value === 'false';\n        if (valid && typeof value === 'string') value = value === 'true';\n        break;\n      default:\n        valid = false;\n    }\n    if (!valid) {\n      errors.push({ field: name, code: 'invalid_type' });\n    } else if (field.choices && !field.choices.includes(value)) {\n      errors.push({ field: name, code: 'invalid_choice' });\n    } else {\n      fields[name] = value;\n    }\n  }\n  if (errors.length) return fail(422, 'validation_failed', errors);\n  const submissionId = suppliedId || `run-${executionId}`;\n  return {\n    statusCode: 200,\n    response: { status: 'validated', submission_id: submissionId },\n    lead: {\n      submission_id: submissionId,\n      site: schema.site,\n      ...(schema.formId ? { form_id: schema.formId } : {}),\n      received_at: new Date().toISOString(),\n      fields,\n    },\n  };\n}\n\nif (typeof module !== 'undefined' && module.exports) module.exports = { normalizeSubmission };\n\nconst item = $input.first();\nconst schema = {\"site\": \"teztecchutkarsh\", \"fields\": {\"name\": {\"source\": \"trainer-name\", \"type\": \"string\", \"required\": true}, \"email\": {\"source\": \"trainer-email\", \"type\": \"email\", \"required\": true}, \"mobile\": {\"source\": \"trainer-phone\", \"type\": \"string\", \"required\": true}, \"expertise\": {\"source\": \"trainer-expertise\", \"type\": \"string\", \"required\": false}, \"experience\": {\"source\": \"trainer-experience\", \"type\": \"string\", \"required\": true, \"choices\": [\"01\", \"02\", \"03\", \"04\", \"05\", \"06\", \"07\", \"08\", \"09\", \"10\", \"10+\"]}, \"brief_intro\": {\"source\": \"trainer-introcution\", \"type\": \"string\", \"required\": false}}, \"formId\": \"771\"};\nconst envelope = { ...item.json, hasBinary: Object.keys(item.binary || {}).length > 0 };\nreturn [{ json: normalizeSubmission(envelope, schema, $execution.id) }];\n"
+      }
+    },
+    {
+      "id": "92b4166f-6ce4-56f7-9756-ddb674d02f65",
+      "name": "Respond",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json.response }}",
+        "options": {
+          "responseCode": "={{ $json.statusCode }}"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalize and validate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize and validate": {
+      "main": [
+        [
+          {
+            "node": "Respond",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none"
+  },
+  "active": false
+}

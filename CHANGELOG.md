@@ -5,6 +5,19 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Add authenticated n8n intake workflows for the example site and all three
+  Teztecchutkarsh forms.
+- Add configurable normalization, validation, error responses and a workflow
+  generator.
+- Add intake unit tests, an isolated n8n HTTP smoke test and setup documentation.
+- Establish the core, examples, documentation and test directories.
+- Add configurable field mappings, storage, classification and notification settings.
+- Add configuration validation, environment loading and tests.
+- Add synthetic Teztecchutkarsh fixtures and a real-form confirmation checklist.
+- Document setup and the planned pipeline architecture.
+
 ### Changed
 
 - Verify Teztecchutkarsh control names, required markers and form IDs against
@@ -15,11 +28,3 @@ All notable changes are documented here. The format follows
 - Document observed labels and dropdown choices, and distinguish proposed
   payload keys from confirmed information.
 - Validate optional field choice lists in configuration.
-
-### Added
-
-- Establish the core, examples, documentation and test directories.
-- Add configurable field mappings, storage, classification and notification settings.
-- Add configuration validation, environment loading and tests.
-- Add synthetic Teztecchutkarsh fixtures and a real-form confirmation checklist.
-- Document setup and the planned pipeline architecture.
