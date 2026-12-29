@@ -29,7 +29,69 @@
         0
       ],
       "parameters": {
-        "jsCode": "// Shared by generated n8n workflows. No external modules are required.\nfunction normalizeSubmission(envelope, schema, executionId) {\n  const fail = (statusCode, code, details = []) => ({\n    statusCode,\n    response: { status: 'error', code, ...(details.length ? { details } : {}) },\n  });\n  const body = envelope.body;\n  if (!body || typeof body !== 'object' || Array.isArray(body)) {\n    return fail(400, 'invalid_body');\n  }\n  if (envelope.hasBinary) return fail(400, 'files_not_supported');\n  const headers = envelope.headers || {};\n  const suppliedId = headers['x-submission-id'];\n  if (suppliedId !== undefined &&\n      (typeof suppliedId !== 'string' || !/^[A-Za-z0-9._:-]{1,128}$/.test(suppliedId))) {\n    return fail(400, 'invalid_submission_id');\n  }\n  if (schema.formId && body._wpcf7 !== undefined &&\n      !((typeof body._wpcf7 === 'string' || typeof body._wpcf7 === 'number') &&\n        String(body._wpcf7) === schema.formId)) {\n    return fail(400, 'form_id_mismatch');\n  }\n  const fields = Object.create(null);\n  const errors = [];\n  for (const [name, field] of Object.entries(schema.fields)) {\n    let value = Object.prototype.hasOwnProperty.call(body, field.source) ? body[field.source] : undefined;\n    if (typeof value === 'string') value = value.trim();\n    if (value === undefined || value === null || value === '') {\n      if (field.required) errors.push({ field: name, code: 'required' });\n      continue;\n    }\n    let valid = true;\n    switch (field.type) {\n      case 'string':\n        valid = typeof value === 'string' && value.length <= 10000;\n        break;\n      case 'email':\n        valid = typeof value === 'string' && value.length <= 254 &&\n          /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(value);\n        if (valid) value = value.toLowerCase();\n        break;\n      case 'number':\n        valid = typeof value === 'number' ||\n          (typeof value === 'string' && /^[-+]?(?:\\d+\\.?\\d*|\\.\\d+)(?:[eE][-+]?\\d+)?$/.test(value));\n        if (valid) { value = Number(value); valid = Number.isFinite(value); }\n        break;\n      case 'boolean':\n        valid = typeof value === 'boolean' || value === 'true' || value === 'false';\n        if (valid && typeof value === 'string') value = value === 'true';\n        break;\n      default:\n        valid = false;\n    }\n    if (!valid) {\n      errors.push({ field: name, code: 'invalid_type' });\n    } else if (field.choices && !field.choices.includes(value)) {\n      errors.push({ field: name, code: 'invalid_choice' });\n    } else {\n      fields[name] = value;\n    }\n  }\n  if (errors.length) return fail(422, 'validation_failed', errors);\n  const submissionId = suppliedId || `run-${executionId}`;\n  return {\n    statusCode: 200,\n    response: { status: 'validated', submission_id: submissionId },\n    lead: {\n      submission_id: submissionId,\n      site: schema.site,\n      ...(schema.formId ? { form_id: schema.formId } : {}),\n      received_at: new Date().toISOString(),\n      fields,\n    },\n  };\n}\n\nif (typeof module !== 'undefined' && module.exports) module.exports = { normalizeSubmission };\n\nconst item = $input.first();\nconst schema = {\"site\": \"example\", \"fields\": {\"name\": {\"source\": \"full_name\", \"type\": \"string\", \"required\": true}, \"email\": {\"source\": \"email\", \"type\": \"email\", \"required\": true}, \"message\": {\"source\": \"message\", \"type\": \"string\", \"required\": true}, \"source\": {\"source\": \"page\", \"type\": \"string\", \"required\": false}}};\nconst envelope = { ...item.json, hasBinary: Object.keys(item.binary || {}).length > 0 };\nreturn [{ json: normalizeSubmission(envelope, schema, $execution.id) }];\n"
+        "jsCode": "// Shared by generated n8n workflows. No external modules are required.\nfunction normalizeSubmission(envelope, schema, executionId) {\n  const fail = (statusCode, code, details = []) => ({\n    statusCode,\n    response: { status: 'error', code, ...(details.length ? { details } : {}) },\n  });\n  const body = envelope.body;\n  if (!body || typeof body !== 'object' || Array.isArray(body)) {\n    return fail(400, 'invalid_body');\n  }\n  if (envelope.hasBinary) return fail(400, 'files_not_supported');\n  const headers = envelope.headers || {};\n  const suppliedId = headers['x-submission-id'];\n  if (schema.requireId && !suppliedId) return fail(400, 'submission_id_required');\n  if (suppliedId !== undefined &&\n      (typeof suppliedId !== 'string' || !/^[A-Za-z0-9._:-]{1,128}$/.test(suppliedId))) {\n    return fail(400, 'invalid_submission_id');\n  }\n  if (schema.formId && body._wpcf7 !== undefined &&\n      !((typeof body._wpcf7 === 'string' || typeof body._wpcf7 === 'number') &&\n        String(body._wpcf7) === schema.formId)) {\n    return fail(400, 'form_id_mismatch');\n  }\n  const fields = Object.create(null);\n  const errors = [];\n  for (const [name, field] of Object.entries(schema.fields)) {\n    let value = Object.prototype.hasOwnProperty.call(body, field.source) ? body[field.source] : undefined;\n    if (typeof value === 'string') value = value.trim();\n    if (value === undefined || value === null || value === '') {\n      if (field.required) errors.push({ field: name, code: 'required' });\n      continue;\n    }\n    let valid = true;\n    switch (field.type) {\n      case 'string':\n        valid = typeof value === 'string' && value.length <= 10000;\n        break;\n      case 'email':\n        valid = typeof value === 'string' && value.length <= 254 &&\n          /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(value);\n        if (valid) value = value.toLowerCase();\n        break;\n      case 'number':\n        valid = typeof value === 'number' ||\n          (typeof value === 'string' && /^[-+]?(?:\\d+\\.?\\d*|\\.\\d+)(?:[eE][-+]?\\d+)?$/.test(value));\n        if (valid) { value = Number(value); valid = Number.isFinite(value); }\n        break;\n      case 'boolean':\n        valid = typeof value === 'boolean' || value === 'true' || value === 'false';\n        if (valid && typeof value === 'string') value = value === 'true';\n        break;\n      default:\n        valid = false;\n    }\n    if (!valid) {\n      errors.push({ field: name, code: 'invalid_type' });\n    } else if (field.choices && !field.choices.includes(value)) {\n      errors.push({ field: name, code: 'invalid_choice' });\n    } else {\n      fields[name] = value;\n    }\n  }\n  if (errors.length) return fail(422, 'validation_failed', errors);\n  const submissionId = suppliedId || `run-${executionId}`;\n  return {\n    statusCode: 200,\n    response: { status: 'validated', submission_id: submissionId },\n    lead: {\n      submission_id: submissionId,\n      site: schema.site,\n      ...(schema.formId ? { form_id: schema.formId } : {}),\n      received_at: new Date().toISOString(),\n      fields,\n    },\n  };\n}\n\nif (typeof module !== 'undefined' && module.exports) module.exports = { normalizeSubmission };\n\nconst item = $input.first();\nconst schema = {\"site\": \"example\", \"fields\": {\"name\": {\"source\": \"full_name\", \"type\": \"string\", \"required\": true}, \"email\": {\"source\": \"email\", \"type\": \"email\", \"required\": true}, \"message\": {\"source\": \"message\", \"type\": \"string\", \"required\": true}, \"source\": {\"source\": \"page\", \"type\": \"string\", \"required\": false}}, \"requireId\": true};\nconst envelope = { ...item.json, hasBinary: Object.keys(item.binary || {}).length > 0 };\nreturn [{ json: normalizeSubmission(envelope, schema, $execution.id) }];\n"
+      }
+    },
+    {
+      "id": "44837406-c6f3-50f9-98a2-9fb1d261a065",
+      "name": "Valid lead?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.statusCode === 200 }}",
+              "value2": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "fc015afe-9fce-5c62-920f-c0a5a4795085",
+      "name": "Store lead",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        -100
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8000/leads",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.lead }}",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "eb6b9149-3d25-5b29-b781-ac84a3632ce2",
+      "name": "Storage response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        -100
+      ],
+      "parameters": {
+        "jsCode": "\nconst result = $input.first().json;\nif (result.statusCode === 200 && result.body?.status === 'stored') {\n  return [{ json: { statusCode: 200, response: result.body } }];\n}\nconst conflict = result.statusCode === 409;\nreturn [{ json: { statusCode: conflict ? 409 : 503, response: {\n  status: 'error', code: conflict ? 'submission_conflict' : 'storage_unavailable',\n  retry_with_same_id: !conflict\n} } }];\n"
       }
     },
     {
@@ -38,7 +100,7 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.4,
       "position": [
-        480,
+        1200,
         0
       ],
       "parameters": {
@@ -63,6 +125,46 @@
       ]
     },
     "Normalize and validate": {
+      "main": [
+        [
+          {
+            "node": "Valid lead?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valid lead?": {
+      "main": [
+        [
+          {
+            "node": "Store lead",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Store lead": {
+      "main": [
+        [
+          {
+            "node": "Storage response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Storage response": {
       "main": [
         [
           {

@@ -24,6 +24,14 @@ def build_workflow(config: dict, path: str) -> dict:
     }
     if config["site"].get("contact_form_7_id"):
         schema["formId"] = str(config["site"]["contact_form_7_id"])
+    persistence = config["storage"].get("persistence", {})
+    enabled = persistence.get("enabled", False)
+    if enabled:
+        from urllib.parse import urlsplit
+        endpoint = persistence.get("url", "")
+        if urlsplit(endpoint).scheme not in ("http", "https") or not urlsplit(endpoint).netloc:
+            raise ValueError("storage.persistence.url must be an HTTP(S) URL")
+        schema["requireId"] = True
     code = NORMALIZER.read_text(encoding="utf-8") + """
 const item = $input.first();
 const schema = """ + json.dumps(schema, ensure_ascii=True) + """;
@@ -43,7 +51,7 @@ return [{ json: normalizeSubmission(envelope, schema, $execution.id) }];
         "responseMode": "responseNode", "options": {},
     })
     webhook["webhookId"] = str(uuid5(NAMESPACE_URL, f"smart-lead-automation/{path}/webhook"))
-    return {
+    workflow = {
         "name": f"Lead intake - {path}",
         "nodes": [
             webhook,
@@ -61,6 +69,46 @@ return [{ json: normalizeSubmission(envelope, schema, $execution.id) }];
                      "saveDataErrorExecution": "none"},
         "active": False,
     }
+    if enabled:
+        workflow["nodes"][2]["position"] = [1200, 0]
+        workflow["nodes"][2:2] = [
+            node("Valid lead?", "if", 1, [480, 0], {
+                "conditions": {"boolean": [{"value1": "={{ $json.statusCode === 200 }}", "value2": True}]}
+            }),
+            {**node("Store lead", "httpRequest", 4.2, [720, -100], {
+                "method": "POST", "url": endpoint, "authentication": "genericCredentialType",
+                "genericAuthType": "httpHeaderAuth", "sendBody": True, "specifyBody": "json",
+                "jsonBody": "={{ $json.lead }}",
+                "options": {"timeout": 30000, "response": {"response": {
+                    "fullResponse": True, "neverError": True
+                }}},
+            }), "onError": "continueRegularOutput"},
+            node("Storage response", "code", 2, [960, -100], {"jsCode": """
+const result = $input.first().json;
+if (result.statusCode === 200 && result.body?.status === 'stored') {
+  return [{ json: { statusCode: 200, response: result.body } }];
+}
+const conflict = result.statusCode === 409;
+return [{ json: { statusCode: conflict ? 409 : 503, response: {
+  status: 'error', code: conflict ? 'submission_conflict' : 'storage_unavailable',
+  retry_with_same_id: !conflict
+} } }];
+"""}),
+        ]
+        workflow["connections"]["Normalize and validate"] = {
+            "main": [[{"node": "Valid lead?", "type": "main", "index": 0}]]
+        }
+        workflow["connections"]["Valid lead?"] = {"main": [
+            [{"node": "Store lead", "type": "main", "index": 0}],
+            [{"node": "Respond", "type": "main", "index": 0}],
+        ]}
+        workflow["connections"]["Store lead"] = {
+            "main": [[{"node": "Storage response", "type": "main", "index": 0}]]
+        }
+        workflow["connections"]["Storage response"] = {
+            "main": [[{"node": "Respond", "type": "main", "index": 0}]]
+        }
+    return workflow
 
 
 def main():

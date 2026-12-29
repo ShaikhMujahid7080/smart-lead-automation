@@ -7,6 +7,12 @@ All notable changes are documented here. The format follows
 
 ### Added
 
+- Add a Google Sheets and Firebase Firestore storage service with transactional
+  row reservations, conflict detection and pending-write reconciliation.
+- Connect generated n8n workflows to the storage service and require stable
+  submission IDs for retries.
+- Add provisioning commands, storage tests and a deployment guide.
+
 - Add authenticated n8n intake workflows for the example site and all three
   Teztecchutkarsh forms.
 - Add configurable normalization, validation, error responses and a workflow

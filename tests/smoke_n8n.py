@@ -10,7 +10,9 @@ import tempfile
 import time
 import urllib.error
 import urllib.request
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from threading import Thread
 
 from core.build_intake import build_workflow
 from core.config import load_config
@@ -18,10 +20,12 @@ from core.config import load_config
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def request(url, payload, key=None, content_type="application/json"):
+def request(url, payload, key=None, content_type="application/json", submission_id="smoke-001"):
     headers = {"Content-Type": content_type}
     if key:
         headers["X-Intake-Key"] = key
+    if submission_id:
+        headers["X-Submission-Id"] = submission_id
     data = payload if isinstance(payload, bytes) else json.dumps(payload).encode()
     req = urllib.request.Request(url, data=data, headers=headers)
     try:
@@ -60,12 +64,47 @@ def main():
             "N8N_TEMPLATES_ENABLED": "false", "N8N_SECURE_COOKIE": "false",
         }
         key = secrets.token_urlsafe(32)
+        storage_key = secrets.token_urlsafe(32)
+        stored = []
+
+        class StorageStub(BaseHTTPRequestHandler):
+            def do_POST(self):
+                if self.headers.get("X-Storage-Key") != storage_key:
+                    self.send_error(401)
+                    return
+                lead = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+                if lead["submission_id"] in ("conflict", "unavailable"):
+                    self.send_response(409 if lead["submission_id"] == "conflict" else 503)
+                    self.send_header("Content-Type", "application/json")
+                    self.end_headers()
+                    self.wfile.write(b'{"detail":"test failure"}')
+                    return
+                stored.append(lead)
+                data = json.dumps({"status": "stored", "submission_id": lead["submission_id"]}).encode()
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+
+            def log_message(self, *args):
+                pass
+
+        stub = ThreadingHTTPServer(("127.0.0.1", 0), StorageStub)
+        Thread(target=stub.serve_forever, daemon=True).start()
         credentials = [{"id": "intakeSmokeKey", "name": "Smoke key", "type": "httpHeaderAuth",
-                        "data": {"name": "X-Intake-Key", "value": key}}]
-        workflow = build_workflow(load_config(ROOT / "config.yaml", folder / ".env"), "smoke-intake")
+                        "data": {"name": "X-Intake-Key", "value": key}},
+                       {"id": "storageSmokeKey", "name": "Storage key", "type": "httpHeaderAuth",
+                        "data": {"name": "X-Storage-Key", "value": storage_key}}]
+        config = load_config(ROOT / "config.yaml", folder / ".env")
+        config["storage"]["persistence"] = {"enabled": True, "url": f"http://127.0.0.1:{stub.server_port}/leads"}
+        workflow = build_workflow(config, "smoke-intake")
         workflow["id"] = "intakeSmokeFlow"
         workflow["nodes"][0]["credentials"] = {
             "httpHeaderAuth": {"id": "intakeSmokeKey", "name": "Smoke key"}
+        }
+        next(node for node in workflow["nodes"] if node["name"] == "Store lead")["credentials"] = {
+            "httpHeaderAuth": {"id": "storageSmokeKey", "name": "Storage key"}
         }
         for name, data in (("credentials.json", credentials), ("workflow.json", workflow)):
             (folder / name).write_text(json.dumps(data), encoding="utf-8")
@@ -101,7 +140,11 @@ def main():
             assert status in (401, 403), ("Unauthenticated request should be rejected", status, body)
             assert request(url, valid, "incorrect-key")[0] in (401, 403)
             status, body = request(url, valid, key)
-            assert status == 200 and body["status"] == "validated", (status, body)
+            assert status == 200 and body["status"] == "stored", (status, body)
+            assert stored[-1]["fields"]["email"] == "test@example.com"
+            assert request(url, valid, key, submission_id=None)[0] == 400
+            assert request(url, valid, key, submission_id="conflict")[0] == 409
+            assert request(url, valid, key, submission_id="unavailable")[0] == 503
             status, body = request(url, {"email": "invalid"}, key)
             assert status == 422 and body["code"] == "validation_failed", (status, body)
             status, body = request(url, b"full_name=Test&email=test%40example.com&message=Hello",
@@ -115,7 +158,7 @@ def main():
             data = ("".join(parts) + f"--{boundary}--\r\n").encode()
             status, body = request(url, data, key, f"multipart/form-data; boundary={boundary}")
             assert status == 200, (status, body)
-            print("n8n HTTP smoke test passed (authentication, validation and three content types).")
+            print("n8n HTTP smoke test passed (authentication, validation, storage bridge and content types).")
         except Exception:
             log.flush()
             log.seek(0)
@@ -129,6 +172,8 @@ def main():
                 server.kill()
                 server.wait()
             log.close()
+            stub.shutdown()
+            stub.server_close()
 
 
 if __name__ == "__main__":

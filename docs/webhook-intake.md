@@ -13,6 +13,8 @@ The example workflow uses the root `config.yaml`.
    publish the workflow to register its production URL.
 4. Configure the site's trusted server to POST to the URL with the same header.
    Keep the key on the server. Never embed it in browser code.
+5. Configure the storage service and the **Store lead** credential as described
+   in [storage setup](storage.md). Supply a stable `X-Submission-Id` per lead.
 
 The webhook accepts JSON objects, URL-encoded forms and multipart text fields.
 For Contact Form 7, forward the appropriate form's fields to its matching
@@ -26,12 +28,12 @@ Set `INTAKE_KEY` in your shell to the credential value and replace the URL
 with the one shown by n8n. This example targets the root configuration.
 
 ```powershell
-$headers = @{ "X-Intake-Key" = $env:INTAKE_KEY; "X-Submission-Id" = "demo-001" }
+$headers = @{ "X-Intake-Key" = $env:INTAKE_KEY; "X-Submission-Id" = [guid]::NewGuid().ToString() }
 $body = @{ full_name = "Sample Person"; email = "person@example.com"; message = "Hello" } | ConvertTo-Json
 Invoke-RestMethod -Method Post -Uri "http://localhost:5678/webhook/leads-example" -Headers $headers -ContentType "application/json" -Body $body
 ```
 
-The response contains `status: validated` and a `submission_id`. The
+The response contains `status: stored` and a `submission_id`. The
 Normalize and validate node also outputs a `lead` with site, timestamp,
 submission ID and canonical fields. Unknown fields are discarded. Strings are
 trimmed, emails lowercased, numbers and booleans converted, and configured
@@ -44,8 +46,9 @@ choices checked. Optional empty fields are omitted.
   names and error codes. Submitted values are omitted from error responses.
 - Missing or incorrect credentials are rejected by n8n. Malformed JSON and
   oversized requests can be rejected by n8n before validation.
-- Supply a stable `X-Submission-Id` on retries. Without it, the workflow uses
-  the execution ID. This does not deduplicate submissions yet.
+- Supply a stable `X-Submission-Id` for each submission and reuse it on
+  retries. Missing IDs return 400. Conflicting content returns 409.
+- Storage failures return 503. Retry with the same ID and content.
 
 ## Generate a workflow for another site
 
@@ -55,15 +58,14 @@ Edit a copy of `config.yaml`, then run
 python -m core.build_intake config.local.yaml --path my-site-leads --output n8n/my-site.json
 ```
 
-Import the result and select a credential. Regenerate and reimport after
-changing mappings. Only intake metadata is embedded in the workflow.
+Import the result and select credentials for Webhook and Store lead. Regenerate
+and reimport after changing mappings. Secrets are not embedded in the workflow.
 
 ## Deployment boundaries
 
-This stage validates and returns a response. It does not persist leads or
-deliver notifications. Connect the validated `lead` to storage and add a
-success/error branch before using it for real submissions. Until then a 200
-response does not guarantee durable receipt.
+The workflow validates the lead and calls the storage service before returning
+200. Configure and provision both stores before accepting real submissions.
+Notifications and classification remain planned.
 
 Use HTTPS and rate limits at the reverse proxy. Configure request size limits
 in n8n and the proxy. Review n8n execution retention and access controls because
@@ -74,6 +76,7 @@ Manual executions may still retain data.
 ## Verification
 
 ```powershell
+python -m pip install -r requirements-dev.txt
 python -m unittest discover -s tests -v
 node --test tests/intake.test.cjs
 python -m tests.smoke_n8n

@@ -11,6 +11,7 @@ function normalizeSubmission(envelope, schema, executionId) {
   if (envelope.hasBinary) return fail(400, 'files_not_supported');
   const headers = envelope.headers || {};
   const suppliedId = headers['x-submission-id'];
+  if (schema.requireId && !suppliedId) return fail(400, 'submission_id_required');
   if (suppliedId !== undefined &&
       (typeof suppliedId !== 'string' || !/^[A-Za-z0-9._:-]{1,128}$/.test(suppliedId))) {
     return fail(400, 'invalid_submission_id');

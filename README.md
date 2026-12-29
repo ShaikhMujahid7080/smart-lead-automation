@@ -6,8 +6,9 @@ them, storing them in Google Sheets and Firebase, and notifying the right team.
 ## Current status
 
 Step 1 provides the project structure, requirements and configuration loader.
-Step 2 provides importable n8n webhooks and configurable validation. Storage,
-classification, notifications and scheduled jobs are planned. Teztecchutkarsh field names,
+Step 2 provides importable n8n webhooks and configurable validation. Step 3
+adds a Sheets and Firestore storage service with retry-safe row reservations.
+Classification, notifications and scheduled jobs are planned. Teztecchutkarsh field names,
 required markers and dropdown values were checked against public form markup.
 The included samples are synthetic. Actual submission payloads and server-side
 validation still need verification.
@@ -32,8 +33,17 @@ The diagram describes the planned pipeline.
 Import a workflow from `n8n/`, select a Header Auth credential on its Webhook
 node, and test or publish it in n8n. See [webhook setup](docs/webhook-intake.md)
 for request examples, workflow generation and verification.
-The intake currently validates submissions only. Durable storage is planned
-for Step 3.
+Updated workflows require the storage service and a stable submission ID.
+See [storage setup](docs/storage.md) for Google credentials, n8n configuration,
+provisioning, testing and recovery.
+
+## Storage
+
+The storage service reserves a Firestore record and a fixed sheet row, writes
+the row, then marks the record complete. Retries reuse the same reservation.
+Provision the destination and start the service using the
+[storage setup guide](docs/storage.md) before publishing an updated workflow.
+Live cloud access must be verified with your Google resources.
 
 ## Setup
 
@@ -42,8 +52,8 @@ Use Python 3.10 or newer. From the project root in PowerShell
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-Copy-Item .env.example .env
+python -m pip install -r requirements-dev.txt
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
 python -m core.config
 python -m unittest discover -s tests -v
 ```

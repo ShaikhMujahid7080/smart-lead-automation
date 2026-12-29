@@ -1,0 +1,149 @@
+"""Google Sheets and Firestore adapters. Credentials stay on the server."""
+
+from .storage import HEADERS, StorageConflict, digest
+
+
+class FirestoreLedger:
+    def __init__(self, client):
+        self.client = client
+
+    def counter(self, destination):
+        return self.client.collection("lead_sheet_counters").document(digest(destination))
+
+    def reserve(self, document_id, content_hash, lead, destination):
+        from google.cloud import firestore
+
+        record_ref = self.client.collection("lead_records").document(document_id)
+        counter_ref = self.counter(destination)
+
+        @firestore.transactional
+        def reserve_in_transaction(transaction):
+            existing = record_ref.get(transaction=transaction)
+            if existing.exists:
+                record = existing.to_dict()
+                if record["content_hash"] != content_hash or record["destination"] != destination:
+                    raise StorageConflict("Submission ID already used for different content or destination")
+                return record
+            counter = counter_ref.get(transaction=transaction)
+            if not counter.exists:
+                raise RuntimeError("Sheet destination has not been provisioned")
+            row = counter.to_dict()["next_row"]
+            record = {"lead": lead, "content_hash": content_hash, "destination": destination,
+                      "row": row, "state": "pending"}
+            transaction.update(counter_ref, {"next_row": row + 1})
+            transaction.create(record_ref, record)
+            return record
+
+        return reserve_in_transaction(self.client.transaction())
+
+    def complete(self, document_id):
+        self.client.collection("lead_records").document(document_id).update({"state": "complete"})
+
+    def pending(self):
+        from google.cloud.firestore_v1.base_query import FieldFilter
+        query = self.client.collection("lead_records").where(filter=FieldFilter("state", "==", "pending"))
+        for snapshot in query.stream():
+            yield snapshot.to_dict()
+
+    def initialize_counter(self, destination):
+        # Provisioning is explicit so an existing sheet is never assigned row 2 blindly.
+        from google.cloud import firestore
+
+        ref = self.counter(destination)
+
+        @firestore.transactional
+        def initialize(transaction):
+            if not ref.get(transaction=transaction).exists:
+                transaction.create(ref, {"next_row": 2})
+
+        initialize(self.client.transaction())
+
+
+class GoogleSheets:
+    def __init__(self, credentials):
+        self.credentials = credentials
+
+    def api(self):
+        from googleapiclient.discovery import build
+        # Discovery clients are not shared across request threads.
+        return build("sheets", "v4", credentials=self.credentials, cache_discovery=False).spreadsheets()
+
+    @staticmethod
+    def range_for(tab, cells):
+        return "'" + tab.replace("'", "''") + "'!" + cells
+
+    def values(self, api, destination, cells):
+        return api.values().get(
+            spreadsheetId=destination["spreadsheet_id"],
+            range=self.range_for(destination["tab"], cells),
+        ).execute(num_retries=3).get("values", [])
+
+    def metadata(self, api, destination):
+        data = api.get(spreadsheetId=destination["spreadsheet_id"],
+                       fields="sheets(properties(sheetId,title,gridProperties(rowCount,columnCount)))"
+                       ).execute(num_retries=3)
+        return next((s["properties"] for s in data.get("sheets", [])
+                     if s["properties"]["title"] == destination["tab"]), None)
+
+    def update(self, api, destination, cells, row):
+        api.values().update(spreadsheetId=destination["spreadsheet_id"],
+                            range=self.range_for(destination["tab"], cells),
+                            valueInputOption="RAW", body={"values": [row]}).execute(num_retries=3)
+
+    def provision(self, destination, ledger):
+        api = self.api()
+        meta = self.metadata(api, destination)
+        if meta is None:
+            api.batchUpdate(spreadsheetId=destination["spreadsheet_id"], body={
+                "requests": [{"addSheet": {"properties": {"title": destination["tab"]}}}]
+            }).execute(num_retries=3)
+        counter_exists = ledger.counter(destination).get().exists
+        rows = self.values(api, destination, "A:E")
+        if rows and rows[0] != HEADERS:
+            raise StorageConflict("Existing sheet has unexpected headers")
+        if not counter_exists and any(any(cell != "" for cell in row) for row in rows[1:]):
+            raise StorageConflict("Existing data requires a controlled migration")
+        if counter_exists and not rows:
+            raise StorageConflict("Counter exists but sheet headers are missing")
+        if not rows:
+            self.update(api, destination, "A1:E1", HEADERS)
+        ledger.initialize_counter(destination)
+
+    def write_row(self, destination, row_number, row):
+        api = self.api()
+        meta = self.metadata(api, destination)
+        if not meta:
+            raise RuntimeError("Sheet tab is missing")
+        if self.values(api, destination, "A1:E1") != [HEADERS]:
+            raise StorageConflict("Sheet headers changed")
+        grid = meta["gridProperties"]
+        if grid["columnCount"] < len(HEADERS):
+            raise StorageConflict("Sheet has too few columns")
+        if row_number > grid["rowCount"]:
+            api.batchUpdate(spreadsheetId=destination["spreadsheet_id"], body={"requests": [
+                {"appendDimension": {"sheetId": meta["sheetId"], "dimension": "ROWS",
+                                     "length": max(1000, row_number - grid["rowCount"])}}
+            ]}).execute(num_retries=3)
+        existing = self.values(api, destination, f"A{row_number}:E{row_number}")
+        if existing and (existing[0] + ["", "", ""])[:3] != row[:3]:
+            raise StorageConflict("Reserved row contains a different lead")
+        self.update(api, destination, f"A{row_number}:E{row_number}", row)
+
+
+def create_adapters(config):
+    import google.auth
+    from google.cloud import firestore
+    from google.oauth2 import service_account
+
+    database = config["storage"]["database"]
+    if database["provider"] != "firebase" or not database.get("project_id"):
+        raise ValueError("Firebase project_id and provider are required")
+    scopes = ["https://www.googleapis.com/auth/cloud-platform",
+              "https://www.googleapis.com/auth/spreadsheets"]
+    if database.get("credentials_path"):
+        credentials = service_account.Credentials.from_service_account_file(
+            database["credentials_path"], scopes=scopes)
+    else:
+        credentials, _ = google.auth.default(scopes=scopes)
+    client = firestore.Client(project=database["project_id"], credentials=credentials)
+    return FirestoreLedger(client), GoogleSheets(credentials)
