@@ -8,7 +8,8 @@ them, storing them in Google Sheets and Firebase, and notifying the right team.
 Step 1 provides the project structure, requirements and configuration loader.
 Step 2 provides importable n8n webhooks and configurable validation. Step 3
 adds a Sheets and Firestore storage service with retry-safe row reservations.
-Classification, notifications and scheduled jobs are planned. Teztecchutkarsh field names,
+Step 4 adds configurable type and priority classification. Notifications and
+scheduled jobs are planned. Teztecchutkarsh field names,
 required markers and dropdown values were checked against public form markup.
 The included samples are synthetic. Actual submission payloads and server-side
 validation still need verification.
@@ -44,6 +45,14 @@ the row, then marks the record complete. Retries reuse the same reservation.
 Provision the destination and start the service using the
 [storage setup guide](docs/storage.md) before publishing an updated workflow.
 Live cloud access must be verified with your Google resources.
+
+## AI classification
+
+The storage service classifies new leads with the configured OpenAI model
+and saves type and priority to Firestore and Sheets. An explicit rules
+provider supports offline use. Set `LLM_API_KEY` for live model calls.
+See [classification setup and evaluation](docs/classification.md) for
+sample charts, tuning, privacy and backfilling existing records.
 
 ## Setup
 

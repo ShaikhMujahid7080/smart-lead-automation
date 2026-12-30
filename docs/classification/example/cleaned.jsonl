@@ -1,0 +1,28 @@
+{"expected":{"priority":"medium","type":"sales"},"fields":{"message":"Please send a quote for a new website."},"id":"c988a9522ee3","split":"train"}
+{"expected":{"priority":"high","type":"support"},"fields":{"message":"Our login is broken and the outage affects everyone."},"id":"8dbd84b41f34","split":"train"}
+{"expected":{"priority":"low","type":"other"},"fields":{"message":"Thank you for the newsletter."},"id":"16bcd55f9b04","split":"train"}
+{"expected":{"priority":"medium","type":"sales"},"fields":{"message":"What is the pricing for ten licenses?"},"id":"f3391dd2afac","split":"validation"}
+{"expected":{"priority":"medium","type":"support"},"fields":{"message":"I need help with an issue in my account."},"id":"3be659f3b944","split":"train"}
+{"expected":{"priority":"low","type":"other"},"fields":{"message":"I enjoy your articles."},"id":"5c16158e9f47","split":"train"}
+{"expected":{"priority":"medium","type":"sales"},"fields":{"message":"We need an estimate by tomorrow."},"id":"9e545bbf63d4","split":"train"}
+{"expected":{"priority":"high","type":"support"},"fields":{"message":"Critical outage in our production account."},"id":"ece2d6181805","split":"validation"}
+{"expected":{"priority":"medium","type":"sales"},"fields":{"message":"Can I purchase the annual plan?"},"id":"3e82c4e4d289","split":"train"}
+{"expected":{"priority":"medium","type":"support"},"fields":{"message":"The dashboard shows an error."},"id":"6bffedb5ea78","split":"train"}
+{"expected":{"priority":"low","type":"other"},"fields":{"message":"Just saying hello."},"id":"206aa1e35796","split":"train"}
+{"expected":{"priority":"high","type":"support"},"fields":{"message":"Your service is broken and we need help immediately."},"id":"5b4de280b64e","split":"validation"}
+{"expected":{"priority":"medium","type":"sales"},"fields":{"message":"Please quote a migration project."},"id":"515102709d2a","split":"train"}
+{"expected":{"priority":"medium","type":"sales"},"fields":{"message":"What are your prices?"},"id":"7a764ed9df1d","split":"train"}
+{"expected":{"priority":"medium","type":"support"},"fields":{"message":"The export feature is broken."},"id":"2f1acf5da9f6","split":"train"}
+{"expected":{"priority":"medium","type":"sales"},"fields":{"message":"I would like to buy a license."},"id":"97f3931aab43","split":"validation"}
+{"expected":{"priority":"high","type":"support"},"fields":{"message":"An urgent outage is blocking our team."},"id":"382827024b66","split":"train"}
+{"expected":{"priority":"low","type":"other"},"fields":{"message":"I have feedback on your blog."},"id":"e279918b0df1","split":"train"}
+{"expected":{"priority":"medium","type":"sales"},"fields":{"message":"Please send pricing for a subscription."},"id":"1b59414fd20f","split":"train"}
+{"expected":{"priority":"medium","type":"support"},"fields":{"message":"Our account has an error and needs help."},"id":"d6a15a1373fc","split":"validation"}
+{"expected":{"priority":"low","type":"other"},"fields":{"message":"I saw your event announcement."},"id":"2e2cdaa6643e","split":"train"}
+{"expected":{"priority":"medium","type":"sales"},"fields":{"message":"Can we schedule a purchase discussion?"},"id":"d03346cd2764","split":"train"}
+{"expected":{"priority":"high","type":"support"},"fields":{"message":"Critical error, our service is down."},"id":"0248701df241","split":"train"}
+{"expected":{"priority":"low","type":"other"},"fields":{"message":"Thanks for sharing the guide."},"id":"1f54f06238fe","split":"validation"}
+{"expected":{"priority":"medium","type":"sales"},"fields":{"message":"This is not urgent. Please send pricing for the annual plan."},"id":"96aadfcdac88","split":"validation"}
+{"expected":{"priority":"medium","type":"sales"},"fields":{"message":"No outage is happening; I need pricing for a new license."},"id":"de1242d998a1","split":"validation"}
+{"expected":{"priority":"high","type":"support"},"fields":{"message":"Our current service is down and the team cannot work."},"id":"c9e6c6741c78","split":"validation"}
+{"expected":{"priority":"low","type":"other"},"fields":{"message":"I wanted to share feedback about your recent event."},"id":"9ef9678cf840","split":"validation"}

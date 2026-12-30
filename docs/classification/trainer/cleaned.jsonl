@@ -1,0 +1,16 @@
+{"expected":{"priority":"medium","type":"trainer_application"},"fields":{"brief_intro":"I teach Python and would like to be a trainer."},"id":"492d403f55a0","split":"train"}
+{"expected":{"priority":"medium","type":"trainer_application"},"fields":{"brief_intro":"I have experience teaching Java workshops."},"id":"bb9e636ec73c","split":"train"}
+{"expected":{"priority":"medium","type":"trainer_application"},"fields":{"brief_intro":"I am available to teach UI design."},"id":"8a6391bc69da","split":"train"}
+{"expected":{"priority":"low","type":"other"},"fields":{"brief_intro":"Thanks for publishing this website."},"id":"de4d288ebfeb","split":"validation"}
+{"expected":{"priority":"medium","type":"trainer_application"},"fields":{"brief_intro":"I can train students in machine learning."},"id":"54e9c2f23fc4","split":"train"}
+{"expected":{"priority":"medium","type":"trainer_application"},"fields":{"brief_intro":"I teach software development and want to apply."},"id":"a7114bd20445","split":"train"}
+{"expected":{"priority":"high","type":"trainer_application"},"fields":{"brief_intro":"The trainer interview is in an hour, urgent help needed."},"id":"056d9cd976b2","split":"train"}
+{"expected":{"priority":"low","type":"other"},"fields":{"brief_intro":"I liked your newsletter."},"id":"f48098d7ef53","split":"validation"}
+{"expected":{"priority":"medium","type":"trainer_application"},"fields":{"brief_intro":"I am a trainer in web development."},"id":"901f702ff00f","split":"train"}
+{"expected":{"priority":"medium","type":"trainer_application"},"fields":{"brief_intro":"I can teach graphic design classes."},"id":"451b399a6ef8","split":"train"}
+{"expected":{"priority":"high","type":"trainer_application"},"fields":{"brief_intro":"My teaching demo is today and I need urgent help."},"id":"fe70d74c5f40","split":"train"}
+{"expected":{"priority":"low","type":"other"},"fields":{"brief_intro":"Hello, I enjoy your articles."},"id":"875a657983fe","split":"validation"}
+{"expected":{"priority":"medium","type":"trainer_application"},"fields":{"brief_intro":"I teach Java and can start next month."},"id":"a00645fc0523","split":"validation"}
+{"expected":{"priority":"low","type":"other"},"fields":{"brief_intro":"I am not a trainer; I enjoyed your newsletter."},"id":"7dbf39e70716","split":"validation"}
+{"expected":{"priority":"high","type":"trainer_application"},"fields":{"brief_intro":"My teaching interview starts in an hour."},"id":"473d096a313c","split":"validation"}
+{"expected":{"priority":"medium","type":"trainer_application"},"fields":{"brief_intro":"I can run Python workshops for beginners."},"id":"c9188d0dc483","split":"validation"}

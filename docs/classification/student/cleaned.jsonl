@@ -1,0 +1,16 @@
+{"expected":{"priority":"medium","type":"student_application"},"fields":{"reason":"I want to enroll in a Python course."},"id":"2232007ec65c","split":"train"}
+{"expected":{"priority":"high","type":"student_application"},"fields":{"reason":"Please help me apply before the deadline tomorrow."},"id":"32ad11a014b7","split":"train"}
+{"expected":{"priority":"medium","type":"student_application"},"fields":{"reason":"I am interested in learning app development."},"id":"49c7fc9dfe43","split":"train"}
+{"expected":{"priority":"low","type":"other"},"fields":{"reason":"Thanks for the inspirational post."},"id":"b4f8f01e96dc","split":"validation"}
+{"expected":{"priority":"medium","type":"student_application"},"fields":{"reason":"How can I join the AI course?"},"id":"597f58e8ed40","split":"train"}
+{"expected":{"priority":"medium","type":"student_application"},"fields":{"reason":"I want to study machine learning."},"id":"19f54bd5bb76","split":"train"}
+{"expected":{"priority":"high","type":"student_application"},"fields":{"reason":"My enrollment deadline is today, please help urgently."},"id":"f50ca803dc6c","split":"train"}
+{"expected":{"priority":"low","type":"other"},"fields":{"reason":"Hello from a reader of your blog."},"id":"d599d7a6e6a4","split":"validation"}
+{"expected":{"priority":"medium","type":"student_application"},"fields":{"reason":"I would like to apply for Java training."},"id":"b2422edf989d","split":"train"}
+{"expected":{"priority":"medium","type":"student_application"},"fields":{"reason":"Can I enroll in the design course?"},"id":"a54b82a14826","split":"train"}
+{"expected":{"priority":"medium","type":"student_application"},"fields":{"reason":"I am interested in full stack development."},"id":"8befba45de88","split":"train"}
+{"expected":{"priority":"high","type":"student_application"},"fields":{"reason":"My application closes in an hour, please help."},"id":"2a3253a1950d","split":"validation"}
+{"expected":{"priority":"low","type":"other"},"fields":{"reason":"I am not applying, just sharing feedback on the site."},"id":"782f85952861","split":"validation"}
+{"expected":{"priority":"medium","type":"student_application"},"fields":{"reason":"Could I join the Python course next month?"},"id":"943a5b3ce1cf","split":"validation"}
+{"expected":{"priority":"high","type":"student_application"},"fields":{"reason":"My application deadline is in an hour."},"id":"bc9bd6989d96","split":"validation"}
+{"expected":{"priority":"low","type":"other"},"fields":{"reason":"I enjoyed reading your newsletter."},"id":"73b04f22db25","split":"validation"}

@@ -88,8 +88,8 @@ Run reconciliation periodically for each registered config in production and
 monitor failures. Pending records remain in Firestore until reconciliation
 succeeds. No automatic scheduler is installed yet.
 
-The sheet has columns `submission_id`, `site`, `form_id`, `received_at`
-and `fields_json`. Firestore stores the same lead as structured fields plus
+The sheet has columns `submission_id`, `site`, `form_id`, `received_at`,
+`fields_json` and `classification_json`. Firestore stores the same lead as structured fields plus
 storage metadata. Keep the service tab append-only. Do not sort, move or
 delete its rows, change headers, or reset its counter. Use a separate view
 tab for sorting. Provision a new tab for migrations. All writers to a

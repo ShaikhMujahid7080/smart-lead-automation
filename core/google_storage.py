@@ -1,6 +1,6 @@
 """Google Sheets and Firestore adapters. Credentials stay on the server."""
 
-from .storage import HEADERS, StorageConflict, digest
+from .storage import HEADERS, LEGACY_HEADERS, StorageConflict, digest
 
 
 class FirestoreLedger:
@@ -9,6 +9,26 @@ class FirestoreLedger:
 
     def counter(self, destination):
         return self.client.collection("lead_sheet_counters").document(digest(destination))
+
+    def lookup(self, document_id):
+        snapshot = self.client.collection("lead_records").document(document_id).get()
+        return snapshot.to_dict() if snapshot.exists else None
+
+    def attach_classification(self, document_id, classification):
+        from google.cloud import firestore
+        ref = self.client.collection("lead_records").document(document_id)
+
+        @firestore.transactional
+        def attach(transaction):
+            snapshot = ref.get(transaction=transaction)
+            record = snapshot.to_dict()
+            if "classification" not in record["lead"]:
+                record["lead"]["classification"] = classification
+                record["state"] = "pending"
+                transaction.update(ref, {"lead": record["lead"], "state": "pending"})
+            return record
+
+        return attach(self.client.transaction())
 
     def reserve(self, document_id, content_hash, lead, destination):
         from google.cloud import firestore
@@ -43,6 +63,10 @@ class FirestoreLedger:
         from google.cloud.firestore_v1.base_query import FieldFilter
         query = self.client.collection("lead_records").where(filter=FieldFilter("state", "==", "pending"))
         for snapshot in query.stream():
+            yield snapshot.to_dict()
+
+    def records(self):
+        for snapshot in self.client.collection("lead_records").stream():
             yield snapshot.to_dict()
 
     def initialize_counter(self, destination):
@@ -98,7 +122,12 @@ class GoogleSheets:
                 "requests": [{"addSheet": {"properties": {"title": destination["tab"]}}}]
             }).execute(num_retries=3)
         counter_exists = ledger.counter(destination).get().exists
-        rows = self.values(api, destination, "A:E")
+        rows = self.values(api, destination, "A:F")
+        if rows and rows[0] == LEGACY_HEADERS:
+            if any(len(row) > 5 and row[5] != "" for row in rows):
+                raise StorageConflict("Column F contains existing data")
+            self.update(api, destination, "A1:F1", HEADERS)
+            rows[0] = HEADERS
         if rows and rows[0] != HEADERS:
             raise StorageConflict("Existing sheet has unexpected headers")
         if not counter_exists and any(any(cell != "" for cell in row) for row in rows[1:]):
@@ -106,7 +135,7 @@ class GoogleSheets:
         if counter_exists and not rows:
             raise StorageConflict("Counter exists but sheet headers are missing")
         if not rows:
-            self.update(api, destination, "A1:E1", HEADERS)
+            self.update(api, destination, "A1:F1", HEADERS)
         ledger.initialize_counter(destination)
 
     def write_row(self, destination, row_number, row):
@@ -114,7 +143,7 @@ class GoogleSheets:
         meta = self.metadata(api, destination)
         if not meta:
             raise RuntimeError("Sheet tab is missing")
-        if self.values(api, destination, "A1:E1") != [HEADERS]:
+        if self.values(api, destination, "A1:F1") != [HEADERS]:
             raise StorageConflict("Sheet headers changed")
         grid = meta["gridProperties"]
         if grid["columnCount"] < len(HEADERS):
@@ -124,10 +153,10 @@ class GoogleSheets:
                 {"appendDimension": {"sheetId": meta["sheetId"], "dimension": "ROWS",
                                      "length": max(1000, row_number - grid["rowCount"])}}
             ]}).execute(num_retries=3)
-        existing = self.values(api, destination, f"A{row_number}:E{row_number}")
+        existing = self.values(api, destination, f"A{row_number}:F{row_number}")
         if existing and (existing[0] + ["", "", ""])[:3] != row[:3]:
             raise StorageConflict("Reserved row contains a different lead")
-        self.update(api, destination, f"A{row_number}:E{row_number}", row)
+        self.update(api, destination, f"A{row_number}:F{row_number}", row)
 
 
 def create_adapters(config):

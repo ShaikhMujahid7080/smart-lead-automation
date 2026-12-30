@@ -79,7 +79,7 @@ return [{ json: normalizeSubmission(envelope, schema, $execution.id) }];
                 "method": "POST", "url": endpoint, "authentication": "genericCredentialType",
                 "genericAuthType": "httpHeaderAuth", "sendBody": True, "specifyBody": "json",
                 "jsonBody": "={{ $json.lead }}",
-                "options": {"timeout": 30000, "response": {"response": {
+                "options": {"timeout": 90000, "response": {"response": {
                     "fullResponse": True, "neverError": True
                 }}},
             }), "onError": "continueRegularOutput"},

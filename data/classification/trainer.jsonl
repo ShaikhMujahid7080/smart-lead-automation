@@ -1,0 +1,16 @@
+{"split": "train", "fields": {"brief_intro": "I teach Python and would like to be a trainer."}, "expected": {"type": "trainer_application", "priority": "medium"}}
+{"split": "train", "fields": {"brief_intro": "I have experience teaching Java workshops."}, "expected": {"type": "trainer_application", "priority": "medium"}}
+{"split": "train", "fields": {"brief_intro": "I am available to teach UI design."}, "expected": {"type": "trainer_application", "priority": "medium"}}
+{"split": "validation", "fields": {"brief_intro": "Thanks for publishing this website."}, "expected": {"type": "other", "priority": "low"}}
+{"split": "train", "fields": {"brief_intro": "I can train students in machine learning."}, "expected": {"type": "trainer_application", "priority": "medium"}}
+{"split": "train", "fields": {"brief_intro": "I teach software development and want to apply."}, "expected": {"type": "trainer_application", "priority": "medium"}}
+{"split": "train", "fields": {"brief_intro": "The trainer interview is in an hour, urgent help needed."}, "expected": {"type": "trainer_application", "priority": "high"}}
+{"split": "validation", "fields": {"brief_intro": "I liked your newsletter."}, "expected": {"type": "other", "priority": "low"}}
+{"split": "train", "fields": {"brief_intro": "I am a trainer in web development."}, "expected": {"type": "trainer_application", "priority": "medium"}}
+{"split": "train", "fields": {"brief_intro": "I can teach graphic design classes."}, "expected": {"type": "trainer_application", "priority": "medium"}}
+{"split": "train", "fields": {"brief_intro": "My teaching demo is today and I need urgent help."}, "expected": {"type": "trainer_application", "priority": "high"}}
+{"split": "validation", "fields": {"brief_intro": "Hello, I enjoy your articles."}, "expected": {"type": "other", "priority": "low"}}
+{"split": "validation", "fields": {"brief_intro": "I teach Java and can start next month."}, "expected": {"type": "trainer_application", "priority": "medium"}}
+{"split": "validation", "fields": {"brief_intro": "I am not a trainer; I enjoyed your newsletter."}, "expected": {"type": "other", "priority": "low"}}
+{"split": "validation", "fields": {"brief_intro": "My teaching interview starts in an hour."}, "expected": {"type": "trainer_application", "priority": "high"}}
+{"split": "validation", "fields": {"brief_intro": "I can run Python workshops for beginners."}, "expected": {"type": "trainer_application", "priority": "medium"}}

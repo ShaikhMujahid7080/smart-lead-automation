@@ -59,17 +59,78 @@
     }
   },
   "classification": {
-    "provider": "llm",
+    "provider": "openai",
+    "model": "gpt-4o-mini",
     "api_key": "${LLM_API_KEY}",
     "types": [
-      "sales",
-      "support",
+      "student_application",
+      "trainer_application",
+      "admissions_enquiry",
       "other"
     ],
     "priorities": [
       "low",
       "medium",
       "high"
+    ],
+    "input_fields": [
+      "subject",
+      "message"
+    ],
+    "default_type": "other",
+    "default_priority": "low",
+    "guidance": "This form is for admissions enquiry. Use that type for relevant submissions and other for unrelated or unclear content. High means explicit time-critical impact or imminent deadline. Medium means a specific actionable request. Low means general information or unclear intent. Respect negation. A future deadline alone does not imply high priority. Choose the primary intent when multiple topics appear.",
+    "type_rules": [
+      {
+        "label": "admissions_enquiry",
+        "terms": [
+          "admission",
+          "admissions",
+          "fees",
+          "tuition",
+          "apply",
+          "qualifications",
+          "enrollment",
+          "course",
+          "application"
+        ]
+      }
+    ],
+    "priority_rules": [
+      {
+        "label": "high",
+        "terms": [
+          "urgent",
+          "urgently",
+          "outage",
+          "immediately",
+          "critical",
+          "deadline today",
+          "in an hour",
+          "cannot work",
+          "deadline tomorrow"
+        ]
+      },
+      {
+        "label": "medium",
+        "terms": [
+          "admission",
+          "admissions",
+          "fees",
+          "tuition",
+          "apply",
+          "qualifications",
+          "enrollment",
+          "course",
+          "application",
+          "help",
+          "entry",
+          "dates",
+          "installments",
+          "batch",
+          "available"
+        ]
+      }
     ]
   }
 }

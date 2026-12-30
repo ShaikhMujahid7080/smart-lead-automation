@@ -1,0 +1,16 @@
+{"split": "train", "fields": {"message": "What are the fees for the Python course?"}, "expected": {"type": "admissions_enquiry", "priority": "medium"}}
+{"split": "train", "fields": {"message": "Please share admission dates."}, "expected": {"type": "admissions_enquiry", "priority": "medium"}}
+{"split": "train", "fields": {"message": "How do I apply for the next batch?"}, "expected": {"type": "admissions_enquiry", "priority": "medium"}}
+{"split": "validation", "fields": {"message": "Thanks for the helpful article."}, "expected": {"type": "other", "priority": "low"}}
+{"split": "train", "fields": {"message": "The admission deadline is today, urgent help needed."}, "expected": {"type": "admissions_enquiry", "priority": "high"}}
+{"split": "train", "fields": {"message": "What qualifications are needed for entry?"}, "expected": {"type": "admissions_enquiry", "priority": "medium"}}
+{"split": "train", "fields": {"message": "Is tuition available in installments?"}, "expected": {"type": "admissions_enquiry", "priority": "medium"}}
+{"split": "validation", "fields": {"message": "Hello from a blog reader."}, "expected": {"type": "other", "priority": "low"}}
+{"split": "train", "fields": {"message": "Can you send the course admission form?"}, "expected": {"type": "admissions_enquiry", "priority": "medium"}}
+{"split": "train", "fields": {"message": "When does enrollment close?"}, "expected": {"type": "admissions_enquiry", "priority": "medium"}}
+{"split": "train", "fields": {"message": "My application deadline is in an hour, please help."}, "expected": {"type": "admissions_enquiry", "priority": "high"}}
+{"split": "validation", "fields": {"message": "I enjoyed your newsletter."}, "expected": {"type": "other", "priority": "low"}}
+{"split": "validation", "fields": {"message": "Could you share the next batch admission dates?"}, "expected": {"type": "admissions_enquiry", "priority": "medium"}}
+{"split": "validation", "fields": {"message": "I am not asking about admission, thanks for the article."}, "expected": {"type": "other", "priority": "low"}}
+{"split": "validation", "fields": {"message": "The application deadline is in an hour."}, "expected": {"type": "admissions_enquiry", "priority": "high"}}
+{"split": "validation", "fields": {"message": "Is there financial aid for the course?"}, "expected": {"type": "admissions_enquiry", "priority": "medium"}}

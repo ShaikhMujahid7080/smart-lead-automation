@@ -20,7 +20,7 @@ from core.config import load_config
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def request(url, payload, key=None, content_type="application/json", submission_id="smoke-001"):
+def request(url, payload, key=None, content_type="application/json", submission_id="smoke-001", timeout=30):
     headers = {"Content-Type": content_type}
     if key:
         headers["X-Intake-Key"] = key
@@ -29,7 +29,7 @@ def request(url, payload, key=None, content_type="application/json", submission_
     data = payload if isinstance(payload, bytes) else json.dumps(payload).encode()
     req = urllib.request.Request(url, data=data, headers=headers)
     try:
-        with urllib.request.urlopen(req, timeout=10) as response:
+        with urllib.request.urlopen(req, timeout=timeout) as response:
             return response.status, json.load(response)
     except urllib.error.HTTPError as error:
         raw = error.read().decode("utf-8", errors="replace")
@@ -131,11 +131,17 @@ def main():
             url = f"http://127.0.0.1:{port}/webhook/smoke-intake"
             valid = {"full_name": " Test Person ", "email": "TEST@example.com", "message": "Hello"}
             # /healthz can be ready before published webhooks are registered.
-            for _ in range(60):
-                status, body = request(url, valid)
-                if status != 404:
-                    break
+            deadline = time.monotonic() + 120
+            while time.monotonic() < deadline:
+                try:
+                    status, body = request(url, valid, timeout=3)
+                    if status in (401, 403):
+                        break
+                except OSError:
+                    pass
                 time.sleep(1)
+            else:
+                raise RuntimeError("Published webhook did not become ready")
             status, body = request(url, valid)
             assert status in (401, 403), ("Unauthenticated request should be rejected", status, body)
             assert request(url, valid, "incorrect-key")[0] in (401, 403)

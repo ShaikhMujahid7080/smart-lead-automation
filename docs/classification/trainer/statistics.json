@@ -1,0 +1,16 @@
+{
+  "count": 16,
+  "splits": {
+    "train": 9,
+    "validation": 7
+  },
+  "type": {
+    "trainer_application": 12,
+    "other": 4
+  },
+  "priority": {
+    "medium": 9,
+    "low": 4,
+    "high": 3
+  }
+}

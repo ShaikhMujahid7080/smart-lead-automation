@@ -1,0 +1,16 @@
+{"split": "train", "fields": {"reason": "I want to enroll in a Python course."}, "expected": {"type": "student_application", "priority": "medium"}}
+{"split": "train", "fields": {"reason": "Please help me apply before the deadline tomorrow."}, "expected": {"type": "student_application", "priority": "high"}}
+{"split": "train", "fields": {"reason": "I am interested in learning app development."}, "expected": {"type": "student_application", "priority": "medium"}}
+{"split": "validation", "fields": {"reason": "Thanks for the inspirational post."}, "expected": {"type": "other", "priority": "low"}}
+{"split": "train", "fields": {"reason": "How can I join the AI course?"}, "expected": {"type": "student_application", "priority": "medium"}}
+{"split": "train", "fields": {"reason": "I want to study machine learning."}, "expected": {"type": "student_application", "priority": "medium"}}
+{"split": "train", "fields": {"reason": "My enrollment deadline is today, please help urgently."}, "expected": {"type": "student_application", "priority": "high"}}
+{"split": "validation", "fields": {"reason": "Hello from a reader of your blog."}, "expected": {"type": "other", "priority": "low"}}
+{"split": "train", "fields": {"reason": "I would like to apply for Java training."}, "expected": {"type": "student_application", "priority": "medium"}}
+{"split": "train", "fields": {"reason": "Can I enroll in the design course?"}, "expected": {"type": "student_application", "priority": "medium"}}
+{"split": "train", "fields": {"reason": "I am interested in full stack development."}, "expected": {"type": "student_application", "priority": "medium"}}
+{"split": "validation", "fields": {"reason": "My application closes in an hour, please help."}, "expected": {"type": "student_application", "priority": "high"}}
+{"split": "validation", "fields": {"reason": "I am not applying, just sharing feedback on the site."}, "expected": {"type": "other", "priority": "low"}}
+{"split": "validation", "fields": {"reason": "Could I join the Python course next month?"}, "expected": {"type": "student_application", "priority": "medium"}}
+{"split": "validation", "fields": {"reason": "My application deadline is in an hour."}, "expected": {"type": "student_application", "priority": "high"}}
+{"split": "validation", "fields": {"reason": "I enjoyed reading your newsletter."}, "expected": {"type": "other", "priority": "low"}}

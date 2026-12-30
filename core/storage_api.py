@@ -9,6 +9,7 @@ from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from starlette.concurrency import run_in_threadpool
 
 from .config import load_config, read_env
+from .classifier import ClassificationError
 from .google_storage import create_adapters
 from .storage import InvalidLead, LeadStorage, StorageConflict
 
@@ -20,6 +21,8 @@ def load_registry(paths):
     sheet_projects = {}
     for path in paths:
         config = load_config(Path(path))
+        if config["classification"]["provider"] == "openai" and not config["classification"].get("api_key"):
+            raise ValueError("LLM_API_KEY is required for the OpenAI classifier")
         key = (config["site"]["name"], config["site"].get("contact_form_7_id"))
         if key in registry:
             raise ValueError("Duplicate site/form configuration")
@@ -80,6 +83,9 @@ def create_app(registry=None, api_key=None):
             raise HTTPException(422, str(exc)) from None
         except StorageConflict:
             raise HTTPException(409, "Submission conflict or sheet changed") from None
+        except ClassificationError:
+            logger.error("Lead classification failed; retry with the same submission ID")
+            raise HTTPException(503, "Classification unavailable; retry with the same submission ID") from None
         except Exception:
             # Do not include exception text, request bodies or credentials in logs.
             logger.error("Lead storage failed; retry with the same submission ID")

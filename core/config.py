@@ -95,6 +95,29 @@ def validate_config(config: dict) -> None:
         values = config["classification"].get(key)
         if not isinstance(values, list) or not values or not all(isinstance(v, str) and v for v in values):
             raise ValueError(f"classification.{key} must be a nonempty string list")
+    classification = config["classification"]
+    if classification.get("provider") not in ("openai", "rules"):
+        raise ValueError("classification.provider must be openai or rules")
+    inputs = classification.get("input_fields")
+    if (not isinstance(inputs, list) or not inputs or
+            not all(isinstance(name, str) and name in fields for name in inputs)):
+        raise ValueError("classification.input_fields must reference configured fields")
+    if (classification.get("default_type") not in classification["types"] or
+            classification.get("default_priority") not in classification["priorities"]):
+        raise ValueError("Classification defaults must be configured labels")
+    if not isinstance(classification.get("guidance"), str) or not classification["guidance"]:
+        raise ValueError("classification.guidance is required")
+    if classification["provider"] == "openai" and not classification.get("model"):
+        raise ValueError("classification.model is required")
+    for key, labels in (("type_rules", "types"), ("priority_rules", "priorities")):
+        rules = classification.get(key, [])
+        if not isinstance(rules, list) or any(
+            not isinstance(rule, dict) or rule.get("label") not in classification[labels]
+            or not isinstance(rule.get("terms"), list) or not rule["terms"]
+            or not all(isinstance(term, str) and term for term in rule["terms"])
+            for rule in rules
+        ):
+            raise ValueError(f"Invalid classification.{key}")
 
 
 if __name__ == "__main__":

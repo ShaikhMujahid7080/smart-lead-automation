@@ -7,6 +7,19 @@ All notable changes are documented here. The format follows
 
 ### Added
 
+- Add configurable OpenAI structured classification and an explicit offline
+  rules provider for lead type and priority.
+- Add synthetic labeled datasets, cleaning, charts and evaluation reports.
+- Store classification in Firestore and Sheets, with retry reuse and a
+  backfill command for existing records.
+
+### Changed
+
+- Extend the Sheets header with `classification_json`. Re-run provisioning
+  before using the updated storage service.
+
+### Added
+
 - Add a Google Sheets and Firebase Firestore storage service with transactional
   row reservations, conflict detection and pending-write reconciliation.
 - Connect generated n8n workflows to the storage service and require stable

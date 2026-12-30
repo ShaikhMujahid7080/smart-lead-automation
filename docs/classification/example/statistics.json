@@ -1,0 +1,17 @@
+{
+  "count": 28,
+  "splits": {
+    "train": 18,
+    "validation": 10
+  },
+  "type": {
+    "sales": 11,
+    "support": 10,
+    "other": 7
+  },
+  "priority": {
+    "medium": 15,
+    "high": 6,
+    "low": 7
+  }
+}

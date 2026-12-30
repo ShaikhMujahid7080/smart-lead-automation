@@ -1,0 +1,45 @@
+{
+  "provider": "rules",
+  "validation": {
+    "count": 10,
+    "accuracy": {
+      "type": 1.0,
+      "priority": 1.0,
+      "joint": 1.0
+    },
+    "confusion": {
+      "type": {
+        "sales -> sales": 4,
+        "support -> support": 4,
+        "other -> other": 2
+      },
+      "priority": {
+        "medium -> medium": 5,
+        "high -> high": 3,
+        "low -> low": 2
+      }
+    },
+    "errors": []
+  },
+  "train": {
+    "count": 18,
+    "accuracy": {
+      "type": 1.0,
+      "priority": 1.0,
+      "joint": 1.0
+    },
+    "confusion": {
+      "type": {
+        "sales -> sales": 7,
+        "support -> support": 6,
+        "other -> other": 5
+      },
+      "priority": {
+        "medium -> medium": 10,
+        "high -> high": 3,
+        "low -> low": 5
+      }
+    },
+    "errors": []
+  }
+}

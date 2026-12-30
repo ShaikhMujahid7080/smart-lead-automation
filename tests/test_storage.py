@@ -7,6 +7,7 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 
 from core.config import load_config
+from core.classifier import LeadClassifier
 from core.storage import InvalidLead, LeadStorage, StorageConflict
 from core.storage_api import create_app
 
@@ -31,6 +32,18 @@ class MemoryLedger:
                           "destination": destination.copy(), "row": self.next_row, "state": "pending"}
                 self.next_row += 1
                 self.records[key] = record
+            return record.copy()
+
+    def lookup(self, key):
+        with self.lock:
+            return self.records.get(key)
+
+    def attach_classification(self, key, classification):
+        with self.lock:
+            record = self.records[key]
+            if "classification" not in record["lead"]:
+                record["lead"]["classification"] = classification
+                record["state"] = "pending"
             return record.copy()
 
     def complete(self, key):
@@ -61,7 +74,8 @@ class StorageTests(unittest.TestCase):
         self.config["storage"]["sheets"]["spreadsheet_id"] = "test-sheet"
         self.ledger = MemoryLedger()
         self.sheets = MemorySheets()
-        self.storage = LeadStorage(self.ledger, self.sheets)
+        self.config["classification"]["provider"] = "rules"
+        self.storage = LeadStorage(self.ledger, self.sheets, LeadClassifier(self.config["classification"]))
         self.lead = {"submission_id": "submission-1", "site": "example",
                      "received_at": "2026-12-28T07:00:00.000Z",
                      "fields": {"name": "Sample", "email": "sample@example.com", "message": "=1+1"}}
@@ -74,8 +88,34 @@ class StorageTests(unittest.TestCase):
         self.assertEqual(len(self.sheets.rows), 1)
         record = next(iter(self.ledger.records.values()))
         self.assertEqual(record["state"], "complete")
-        self.assertEqual(record["lead"], self.lead)
+        self.assertEqual({k: v for k, v in record["lead"].items() if k != "classification"}, self.lead)
+        self.assertEqual(record["lead"]["classification"], {"type": "other", "priority": "low"})
         self.assertIn('=1+1', next(iter(self.sheets.rows.values()))[4])
+        self.assertIn('"priority":"low"', next(iter(self.sheets.rows.values()))[5])
+
+    def test_retry_reuses_classification(self):
+        self.storage.store(self.lead, self.config)
+
+        class Unavailable:
+            def classify(self, fields):
+                raise AssertionError("Retry must not call the classifier")
+
+        self.storage.classifier = Unavailable()
+        self.storage.store(self.lead, self.config)
+        self.assertEqual(len(self.sheets.rows), 1)
+
+    def test_classifier_failure_does_not_reserve(self):
+        from core.classifier import ClassificationError
+
+        class Unavailable:
+            def classify(self, fields):
+                raise ClassificationError()
+
+        self.storage.classifier = Unavailable()
+        with self.assertRaises(ClassificationError):
+            self.storage.store(self.lead, self.config)
+        self.assertFalse(self.ledger.records)
+        self.assertFalse(self.sheets.rows)
 
     def test_partial_failure_reconciles_same_row(self):
         self.sheets.fail = True

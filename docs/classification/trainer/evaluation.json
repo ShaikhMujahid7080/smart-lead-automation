@@ -1,0 +1,41 @@
+{
+  "provider": "rules",
+  "validation": {
+    "count": 7,
+    "accuracy": {
+      "type": 1.0,
+      "priority": 1.0,
+      "joint": 1.0
+    },
+    "confusion": {
+      "type": {
+        "other -> other": 4,
+        "trainer_application -> trainer_application": 3
+      },
+      "priority": {
+        "low -> low": 4,
+        "medium -> medium": 2,
+        "high -> high": 1
+      }
+    },
+    "errors": []
+  },
+  "train": {
+    "count": 9,
+    "accuracy": {
+      "type": 1.0,
+      "priority": 1.0,
+      "joint": 1.0
+    },
+    "confusion": {
+      "type": {
+        "trainer_application -> trainer_application": 9
+      },
+      "priority": {
+        "medium -> medium": 7,
+        "high -> high": 2
+      }
+    },
+    "errors": []
+  }
+}

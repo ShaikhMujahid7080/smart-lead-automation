@@ -24,7 +24,7 @@ def main():
                 or record["destination"] != destination):
             continue
         try:
-            storage.store(lead, config)
+            storage.store({k: v for k, v in lead.items() if k != "classification"}, config)
             completed += 1
         except Exception:
             failed += 1

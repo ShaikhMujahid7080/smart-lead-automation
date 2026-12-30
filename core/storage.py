@@ -6,7 +6,8 @@ import math
 import re
 from datetime import datetime
 
-HEADERS = ["submission_id", "site", "form_id", "received_at", "fields_json"]
+HEADERS = ["submission_id", "site", "form_id", "received_at", "fields_json", "classification_json"]
+LEGACY_HEADERS = HEADERS[:-1]
 ID_PATTERN = re.compile(r"[A-Za-z0-9._:-]{1,128}")
 EMAIL_PATTERN = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
 
@@ -67,9 +68,10 @@ def validate_lead(lead, config):
 class LeadStorage:
     """Adapters provide reserve, complete and write_row operations."""
 
-    def __init__(self, ledger, sheets):
+    def __init__(self, ledger, sheets, classifier=None):
         self.ledger = ledger
         self.sheets = sheets
+        self.classifier = classifier
 
     def store(self, lead, config):
         validate_lead(lead, config)
@@ -83,11 +85,25 @@ class LeadStorage:
         # A new webhook execution has a new timestamp on retry.
         content = {key: value for key, value in lead.items() if key != "received_at"}
         document_id = digest(identity)
-        reservation = self.ledger.reserve(document_id, digest(content), lead, destination)
+        from .classifier import LeadClassifier, validate_classification
+        classifier = self.classifier or LeadClassifier(config["classification"])
+        existing = self.ledger.lookup(document_id)
+        if existing:
+            candidate = lead
+        else:
+            result = validate_classification(classifier.classify(lead["fields"]), config["classification"])
+            candidate = {**lead, "classification": result}
+        reservation = self.ledger.reserve(document_id, digest(content), candidate, destination)
+        # Older records can be enriched without changing their identity or row.
+        if "classification" not in reservation["lead"]:
+            result = validate_classification(classifier.classify(reservation["lead"]["fields"]),
+                                             config["classification"])
+            reservation = self.ledger.attach_classification(document_id, result)
         if reservation["state"] != "complete":
             saved = reservation["lead"]
             row = [saved["submission_id"], saved["site"], saved.get("form_id", ""),
-                   saved["received_at"], canonical_json(saved["fields"])]
+                   saved["received_at"], canonical_json(saved["fields"]),
+                   canonical_json(saved["classification"])]
             self.sheets.write_row(destination, reservation["row"], row)
             self.ledger.complete(document_id)
         return {"status": "stored", "submission_id": lead["submission_id"]}

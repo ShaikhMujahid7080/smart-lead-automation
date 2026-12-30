@@ -1,0 +1,16 @@
+{
+  "count": 16,
+  "splits": {
+    "train": 9,
+    "validation": 7
+  },
+  "type": {
+    "student_application": 12,
+    "other": 4
+  },
+  "priority": {
+    "medium": 8,
+    "high": 4,
+    "low": 4
+  }
+}

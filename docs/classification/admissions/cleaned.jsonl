@@ -1,0 +1,16 @@
+{"expected":{"priority":"medium","type":"admissions_enquiry"},"fields":{"message":"What are the fees for the Python course?"},"id":"8cbe1f11357e","split":"train"}
+{"expected":{"priority":"medium","type":"admissions_enquiry"},"fields":{"message":"Please share admission dates."},"id":"a8129406ef39","split":"train"}
+{"expected":{"priority":"medium","type":"admissions_enquiry"},"fields":{"message":"How do I apply for the next batch?"},"id":"e1ad1cda18e9","split":"train"}
+{"expected":{"priority":"low","type":"other"},"fields":{"message":"Thanks for the helpful article."},"id":"cd9ce4afdafd","split":"validation"}
+{"expected":{"priority":"high","type":"admissions_enquiry"},"fields":{"message":"The admission deadline is today, urgent help needed."},"id":"9c61b8a7ff3b","split":"train"}
+{"expected":{"priority":"medium","type":"admissions_enquiry"},"fields":{"message":"What qualifications are needed for entry?"},"id":"f532bdc0ce9e","split":"train"}
+{"expected":{"priority":"medium","type":"admissions_enquiry"},"fields":{"message":"Is tuition available in installments?"},"id":"8e0b2a045dc1","split":"train"}
+{"expected":{"priority":"low","type":"other"},"fields":{"message":"Hello from a blog reader."},"id":"821cd9019575","split":"validation"}
+{"expected":{"priority":"medium","type":"admissions_enquiry"},"fields":{"message":"Can you send the course admission form?"},"id":"4b500d0d3a85","split":"train"}
+{"expected":{"priority":"medium","type":"admissions_enquiry"},"fields":{"message":"When does enrollment close?"},"id":"d69257383d0a","split":"train"}
+{"expected":{"priority":"high","type":"admissions_enquiry"},"fields":{"message":"My application deadline is in an hour, please help."},"id":"9af7a31871ea","split":"train"}
+{"expected":{"priority":"low","type":"other"},"fields":{"message":"I enjoyed your newsletter."},"id":"08ee96a7cab9","split":"validation"}
+{"expected":{"priority":"medium","type":"admissions_enquiry"},"fields":{"message":"Could you share the next batch admission dates?"},"id":"775e8b7d95b6","split":"validation"}
+{"expected":{"priority":"low","type":"other"},"fields":{"message":"I am not asking about admission, thanks for the article."},"id":"a090383563ee","split":"validation"}
+{"expected":{"priority":"high","type":"admissions_enquiry"},"fields":{"message":"The application deadline is in an hour."},"id":"379df89accdb","split":"validation"}
+{"expected":{"priority":"medium","type":"admissions_enquiry"},"fields":{"message":"Is there financial aid for the course?"},"id":"6eeaca66a3e2","split":"validation"}

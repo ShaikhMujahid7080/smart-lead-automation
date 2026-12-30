@@ -1,0 +1,28 @@
+{"split": "train", "fields": {"message": "Please send a quote for a new website."}, "expected": {"type": "sales", "priority": "medium"}}
+{"split": "train", "fields": {"message": "Our login is broken and the outage affects everyone."}, "expected": {"type": "support", "priority": "high"}}
+{"split": "train", "fields": {"message": "Thank you for the newsletter."}, "expected": {"type": "other", "priority": "low"}}
+{"split": "validation", "fields": {"message": "What is the pricing for ten licenses?"}, "expected": {"type": "sales", "priority": "medium"}}
+{"split": "train", "fields": {"message": "I need help with an issue in my account."}, "expected": {"type": "support", "priority": "medium"}}
+{"split": "train", "fields": {"message": "I enjoy your articles."}, "expected": {"type": "other", "priority": "low"}}
+{"split": "train", "fields": {"message": "We need an estimate by tomorrow."}, "expected": {"type": "sales", "priority": "medium"}}
+{"split": "validation", "fields": {"message": "Critical outage in our production account."}, "expected": {"type": "support", "priority": "high"}}
+{"split": "train", "fields": {"message": "Can I purchase the annual plan?"}, "expected": {"type": "sales", "priority": "medium"}}
+{"split": "train", "fields": {"message": "The dashboard shows an error."}, "expected": {"type": "support", "priority": "medium"}}
+{"split": "train", "fields": {"message": "Just saying hello."}, "expected": {"type": "other", "priority": "low"}}
+{"split": "validation", "fields": {"message": "Your service is broken and we need help immediately."}, "expected": {"type": "support", "priority": "high"}}
+{"split": "train", "fields": {"message": "Please quote a migration project."}, "expected": {"type": "sales", "priority": "medium"}}
+{"split": "train", "fields": {"message": "What are your prices?"}, "expected": {"type": "sales", "priority": "medium"}}
+{"split": "train", "fields": {"message": "The export feature is broken."}, "expected": {"type": "support", "priority": "medium"}}
+{"split": "validation", "fields": {"message": "I would like to buy a license."}, "expected": {"type": "sales", "priority": "medium"}}
+{"split": "train", "fields": {"message": "An urgent outage is blocking our team."}, "expected": {"type": "support", "priority": "high"}}
+{"split": "train", "fields": {"message": "I have feedback on your blog."}, "expected": {"type": "other", "priority": "low"}}
+{"split": "train", "fields": {"message": "Please send pricing for a subscription."}, "expected": {"type": "sales", "priority": "medium"}}
+{"split": "validation", "fields": {"message": "Our account has an error and needs help."}, "expected": {"type": "support", "priority": "medium"}}
+{"split": "train", "fields": {"message": "I saw your event announcement."}, "expected": {"type": "other", "priority": "low"}}
+{"split": "train", "fields": {"message": "Can we schedule a purchase discussion?"}, "expected": {"type": "sales", "priority": "medium"}}
+{"split": "train", "fields": {"message": "Critical error, our service is down."}, "expected": {"type": "support", "priority": "high"}}
+{"split": "validation", "fields": {"message": "Thanks for sharing the guide."}, "expected": {"type": "other", "priority": "low"}}
+{"split": "validation", "fields": {"message": "This is not urgent. Please send pricing for the annual plan."}, "expected": {"type": "sales", "priority": "medium"}}
+{"split": "validation", "fields": {"message": "No outage is happening; I need pricing for a new license."}, "expected": {"type": "sales", "priority": "medium"}}
+{"split": "validation", "fields": {"message": "Our current service is down and the team cannot work."}, "expected": {"type": "support", "priority": "high"}}
+{"split": "validation", "fields": {"message": "I wanted to share feedback about your recent event."}, "expected": {"type": "other", "priority": "low"}}
