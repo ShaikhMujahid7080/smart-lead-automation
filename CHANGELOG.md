@@ -7,6 +7,17 @@ All notable changes are documented here. The format follows
 
 ### Added
 
+- Add classification-based notification routing, a durable test outbox and
+  opt-in Slack test delivery.
+- Add scheduled daily summaries with top sources and spike/drop detection.
+- Add n8n schedules, authenticated job endpoints and notification tests.
+
+### Changed
+
+- Configure notification routes and anomaly thresholds per site.
+
+### Added
+
 - Add configurable OpenAI structured classification and an explicit offline
   rules provider for lead type and priority.
 - Add synthetic labeled datasets, cleaning, charts and evaluation reports.

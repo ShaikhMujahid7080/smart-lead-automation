@@ -5,6 +5,7 @@ import json
 import os
 import re
 from pathlib import Path
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 try:
     import yaml
@@ -91,6 +92,23 @@ def validate_config(config: dict) -> None:
     notifications = config["notifications"]
     if not isinstance(notifications.get("enabled"), bool) or not isinstance(notifications.get("routes"), dict):
         raise ValueError("notifications requires enabled and routes")
+    if not isinstance(notifications.get("test_delivery_enabled"), bool):
+        raise ValueError("notifications.test_delivery_enabled must be boolean")
+    test_webhooks = notifications.get("test_webhooks", {})
+    if not isinstance(test_webhooks, dict) or not all(isinstance(v, str) for v in test_webhooks.values()):
+        raise ValueError("notifications.test_webhooks must map route names to URLs")
+    routes = notifications["routes"]
+    overrides = notifications.get("priority_routes", {})
+    if not isinstance(overrides, dict) or not all(isinstance(v, str) and v for v in overrides.values()):
+        raise ValueError("Invalid notification priority routes")
+    if not all(isinstance(v, str) and v for v in routes.values()):
+        raise ValueError("Notification routes must be nonempty strings")
+    if not isinstance(notifications.get("summary_route"), str) or not notifications["summary_route"]:
+        raise ValueError("notifications.summary_route is required")
+    if notifications["test_delivery_enabled"]:
+        destinations = set(routes.values()) | set(overrides.values()) | {notifications["summary_route"]}
+        if any(not (test_webhooks.get(route) or notifications.get("test_webhook_url")) for route in destinations):
+            raise ValueError("Every route requires a test webhook URL when test delivery is enabled")
     for key in ("types", "priorities"):
         values = config["classification"].get(key)
         if not isinstance(values, list) or not values or not all(isinstance(v, str) and v for v in values):
@@ -118,6 +136,27 @@ def validate_config(config: dict) -> None:
             for rule in rules
         ):
             raise ValueError(f"Invalid classification.{key}")
+    if notifications["enabled"] and any(not (routes.get(t) or routes.get("default"))
+                                        for t in classification["types"]):
+        raise ValueError("Every classification type needs a notification route or default")
+    if set(overrides) - set(classification["priorities"]):
+        raise ValueError("Notification priority routes must use configured priorities")
+    scheduling = config.get("scheduling")
+    if not isinstance(scheduling, dict) or not isinstance(scheduling.get("enabled"), bool):
+        raise ValueError("scheduling.enabled is required")
+    try:
+        ZoneInfo(scheduling["timezone"])
+    except (KeyError, TypeError, ValueError, ZoneInfoNotFoundError):
+        raise ValueError("Invalid scheduling.timezone; install tzdata") from None
+    if scheduling.get("source_field") and scheduling["source_field"] not in fields:
+        raise ValueError("scheduling.source_field must reference a configured field")
+    for key in ("lookback_days", "min_history_days", "min_delta", "anomaly_report_days", "top_sources"):
+        if type(scheduling.get(key)) is not int or not 1 <= scheduling[key] <= 365:
+            raise ValueError(f"Invalid scheduling.{key}")
+    if scheduling["min_history_days"] > scheduling["lookback_days"]:
+        raise ValueError("Minimum history cannot exceed lookback")
+    if not isinstance(scheduling.get("anomaly_z"), (int, float)) or not 0 < scheduling["anomaly_z"] <= 20:
+        raise ValueError("Invalid scheduling.anomaly_z")
 
 
 if __name__ == "__main__":

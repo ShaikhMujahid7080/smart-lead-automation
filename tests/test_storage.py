@@ -20,6 +20,7 @@ class MemoryLedger:
         self.next_row = 2
         self.lock = threading.Lock()
         self.fail_complete = False
+        self.notifications = {}
 
     def reserve(self, key, content_hash, lead, destination):
         with self.lock:
@@ -46,12 +47,18 @@ class MemoryLedger:
                 record["state"] = "pending"
             return record.copy()
 
-    def complete(self, key):
+    def enqueue(self, event):
+        with self.lock:
+            self.notifications.setdefault(event["id"], event)
+
+    def complete(self, key, event=None):
         with self.lock:
             if self.fail_complete:
                 self.fail_complete = False
                 raise OSError()
             self.records[key]["state"] = "complete"
+            if event:
+                self.notifications.setdefault(event["id"], event)
 
 
 class MemorySheets:

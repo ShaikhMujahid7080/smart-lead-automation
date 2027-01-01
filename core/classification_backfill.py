@@ -27,7 +27,7 @@ def main():
         found += 1
         if args.apply:
             try:
-                storage.store(lead, config)
+                storage.store(lead, config, notify=False)
                 completed += 1
             except Exception:
                 failed += 1

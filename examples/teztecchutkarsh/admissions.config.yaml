@@ -53,10 +53,18 @@
     }
   },
   "notifications": {
-    "enabled": false,
+    "enabled": true,
+    "test_delivery_enabled": false,
+    "test_webhook_url": "${SLACK_TEST_WEBHOOK_URL}",
     "routes": {
-      "default": "${NOTIFICATION_WEBHOOK_URL}"
-    }
+      "student_application": "student-application-team",
+      "trainer_application": "trainer-application-team",
+      "admissions_enquiry": "admissions-enquiry-team",
+      "other": "other-team"
+    },
+    "priority_routes": {},
+    "summary_route": "operations-digest",
+    "test_webhooks": {}
   },
   "classification": {
     "provider": "openai",
@@ -132,5 +140,16 @@
         ]
       }
     ]
+  },
+  "scheduling": {
+    "enabled": true,
+    "timezone": "UTC",
+    "source_field": "",
+    "lookback_days": 28,
+    "min_history_days": 7,
+    "anomaly_z": 3.5,
+    "min_delta": 5,
+    "anomaly_report_days": 7,
+    "top_sources": 5
   }
 }

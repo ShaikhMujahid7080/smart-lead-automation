@@ -73,7 +73,7 @@ class LeadStorage:
         self.sheets = sheets
         self.classifier = classifier
 
-    def store(self, lead, config):
+    def store(self, lead, config, notify=True):
         validate_lead(lead, config)
         destination = {
             "spreadsheet_id": config["storage"]["sheets"]["spreadsheet_id"],
@@ -99,11 +99,17 @@ class LeadStorage:
             result = validate_classification(classifier.classify(reservation["lead"]["fields"]),
                                              config["classification"])
             reservation = self.ledger.attach_classification(document_id, result)
+        saved = reservation["lead"]
+        event = None
+        if notify and config["notifications"]["enabled"]:
+            from .notifications import notification_event
+            event = notification_event(saved, config["notifications"])
         if reservation["state"] != "complete":
-            saved = reservation["lead"]
             row = [saved["submission_id"], saved["site"], saved.get("form_id", ""),
                    saved["received_at"], canonical_json(saved["fields"]),
                    canonical_json(saved["classification"])]
             self.sheets.write_row(destination, reservation["row"], row)
-            self.ledger.complete(document_id)
+            self.ledger.complete(document_id, event)
+        elif event:
+            self.ledger.enqueue(event)
         return {"status": "stored", "submission_id": lead["submission_id"]}

@@ -56,8 +56,106 @@ class FirestoreLedger:
 
         return reserve_in_transaction(self.client.transaction())
 
-    def complete(self, document_id):
-        self.client.collection("lead_records").document(document_id).update({"state": "complete"})
+    def complete(self, document_id, event=None):
+        if not event:
+            self.client.collection("lead_records").document(document_id).update({"state": "complete"})
+            return
+        from google.cloud import firestore
+        record_ref = self.client.collection("lead_records").document(document_id)
+        event_ref = self.client.collection("lead_notifications").document(event["id"])
+
+        @firestore.transactional
+        def finish(transaction):
+            exists = event_ref.get(transaction=transaction).exists
+            if not exists:
+                transaction.create(event_ref, event)
+            transaction.update(record_ref, {"state": "complete"})
+
+        finish(self.client.transaction())
+
+    def enqueue(self, event):
+        from google.cloud import firestore
+        ref = self.client.collection("lead_notifications").document(event["id"])
+
+        @firestore.transactional
+        def enqueue_once(transaction):
+            if not ref.get(transaction=transaction).exists:
+                transaction.create(ref, event)
+
+        enqueue_once(self.client.transaction())
+
+    def pending_notifications(self, site):
+        from google.cloud.firestore_v1.base_query import FieldFilter
+        query = self.client.collection("lead_notifications").where(
+            filter=FieldFilter("status", "in", ["pending", "sending"]))
+        for snapshot in query.stream():
+            event = snapshot.to_dict()
+            payload = event["payload"]
+            if payload["site"] == site["name"] and payload.get("form_id") == site.get("contact_form_7_id"):
+                yield snapshot.id
+
+    def claim_notification(self, event_id, now):
+        from google.cloud import firestore
+        from datetime import timedelta
+        from uuid import uuid4
+        ref = self.client.collection("lead_notifications").document(event_id)
+        token = str(uuid4())
+
+        @firestore.transactional
+        def claim(transaction):
+            snapshot = ref.get(transaction=transaction)
+            if not snapshot.exists:
+                return None
+            event = snapshot.to_dict()
+            if event["status"] not in ("pending", "sending"):
+                return None
+            if event.get("next_attempt_at") and event["next_attempt_at"] > now:
+                return None
+            if event["status"] == "sending" and event.get("lease_until") and event["lease_until"] > now:
+                return None
+            transaction.update(ref, {"status": "sending", "lease_token": token,
+                                     "lease_until": now + timedelta(minutes=2),
+                                     "attempts": event.get("attempts", 0) + 1})
+            return {**event, "lease_token": token}
+
+        return claim(self.client.transaction())
+
+    def finish_notification(self, event_id, token, success, next_attempt):
+        from google.cloud import firestore
+        ref = self.client.collection("lead_notifications").document(event_id)
+
+        @firestore.transactional
+        def finish(transaction):
+            event = ref.get(transaction=transaction).to_dict()
+            if event and event.get("lease_token") == token:
+                transaction.update(ref, {"status": "sent" if success else "pending",
+                                         "next_attempt_at": next_attempt, "lease_token": None,
+                                         "lease_until": None})
+
+        finish(self.client.transaction())
+
+    def save_summary(self, summary, notification=None):
+        from google.cloud import firestore
+        from .storage import digest
+        key = digest(["summary", summary["site"], summary.get("form_id"), summary["date"]])
+        ref = self.client.collection("lead_daily_summaries").document(key)
+        event_ref = (self.client.collection("lead_notifications").document(notification["id"])
+                     if notification else None)
+
+        @firestore.transactional
+        def save(transaction):
+            existing = ref.get(transaction=transaction)
+            event_exists = event_ref.get(transaction=transaction).exists if event_ref else True
+            saved = existing.to_dict() if existing.exists else summary
+            if not existing.exists:
+                transaction.create(ref, saved)
+            if event_ref and not event_exists:
+                # Use the saved snapshot when retrying a daily job.
+                event = {**notification, "payload": saved}
+                transaction.create(event_ref, event)
+            return saved
+
+        return save(self.client.transaction())
 
     def pending(self):
         from google.cloud.firestore_v1.base_query import FieldFilter

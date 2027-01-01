@@ -3,6 +3,7 @@
 import json
 import logging
 import secrets
+from datetime import date
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
@@ -10,6 +11,7 @@ from starlette.concurrency import run_in_threadpool
 
 from .config import load_config, read_env
 from .classifier import ClassificationError
+from .jobs import InvalidSummaryDate, run_daily, run_dispatch
 from .google_storage import create_adapters
 from .storage import InvalidLead, LeadStorage, StorageConflict
 
@@ -56,6 +58,27 @@ def create_app(registry=None, api_key=None):
     @app.get("/healthz")
     def health():
         return {"status": "ready"}
+
+    @app.post("/jobs/daily", dependencies=[Depends(authenticate)])
+    def daily(day: date | None = None):
+        try:
+            return run_daily(registry, day=day)
+        except InvalidSummaryDate:
+            raise HTTPException(400, "Summary date must be a completed local day") from None
+        except Exception:
+            logger.error("Daily summary job failed")
+            raise HTTPException(503, "Daily summary job failed") from None
+
+    @app.post("/jobs/dispatch-test", dependencies=[Depends(authenticate)])
+    def dispatch():
+        try:
+            result = run_dispatch(registry)
+        except Exception:
+            logger.error("Test notification job failed")
+            raise HTTPException(503, "Test notification job failed") from None
+        if result["failed"]:
+            raise HTTPException(503, "Some test notifications failed; retry later")
+        return result
 
     @app.post("/leads", dependencies=[Depends(authenticate)])
     async def store(request: Request):

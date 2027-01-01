@@ -65,7 +65,8 @@ and reimport after changing mappings. Secrets are not embedded in the workflow.
 
 The workflow validates the lead and calls the storage service before returning
 200. Configure and provision both stores before accepting real submissions.
-Notifications and classification remain planned.
+Classification and test notification queuing run in the storage service.
+See [notifications and scheduling](notifications-scheduling.md).
 
 Use HTTPS and rate limits at the reverse proxy. Configure request size limits
 in n8n and the proxy. Review n8n execution retention and access controls because

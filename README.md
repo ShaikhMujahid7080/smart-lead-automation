@@ -8,8 +8,8 @@ them, storing them in Google Sheets and Firebase, and notifying the right team.
 Step 1 provides the project structure, requirements and configuration loader.
 Step 2 provides importable n8n webhooks and configurable validation. Step 3
 adds a Sheets and Firestore storage service with retry-safe row reservations.
-Step 4 adds configurable type and priority classification. Notifications and
-scheduled jobs are planned. Teztecchutkarsh field names,
+Step 4 adds configurable type and priority classification. Step 5 adds test-only
+notification routing, daily summaries and anomaly detection. Teztecchutkarsh field names,
 required markers and dropdown values were checked against public form markup.
 The included samples are synthetic. Actual submission payloads and server-side
 validation still need verification.
@@ -54,6 +54,13 @@ provider supports offline use. Set `LLM_API_KEY` for live model calls.
 See [classification setup and evaluation](docs/classification.md) for
 sample charts, tuning, privacy and backfilling existing records.
 
+## Notifications and scheduling
+
+Stored leads queue test notifications by classification. The scheduled n8n
+workflow builds daily summaries and checks the test outbox. Slack delivery
+is disabled by default. See [notification and scheduling setup](docs/notifications-scheduling.md)
+for routing, test delivery and publishing the schedule.
+
 ## Setup
 
 Use Python 3.10 or newer. From the project root in PowerShell
@@ -80,8 +87,8 @@ only and does not verify credentials or connect to services.
    `"email": {"source": "contact_email", "type": "email", "required": true}`.
    Supported types are string, email, number and boolean.
 3. Set the Sheets tab, database provider, classification types and priorities.
-   Configure notification routes and keep `notifications.enabled` false until
-   live delivery is approved.
+   Configure notification routes and keep `notifications.test_delivery_enabled`
+   false until a dedicated test channel is ready.
 4. Set the environment variables in `.env` or the process environment.
    Process variables take precedence. Never commit secrets or credentials.
 5. Validate the selected configuration.

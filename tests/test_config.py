@@ -13,7 +13,8 @@ class ConfigTests(unittest.TestCase):
     def test_project_configs_and_samples(self):
         for path in (ROOT / "config.yaml", ROOT / "examples/teztecchutkarsh/config.yaml"):
             config = load_config(path, ROOT / "nonexistent.env")
-            self.assertFalse(config["notifications"]["enabled"])
+            self.assertTrue(config["notifications"]["enabled"])
+            self.assertFalse(config["notifications"]["test_delivery_enabled"])
         example = ROOT / "examples/teztecchutkarsh"
         for config_file, samples_file in (
             ("config.yaml", "sample-submissions.json"),
